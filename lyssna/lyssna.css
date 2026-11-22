@@ -1,0 +1,133 @@
+/* Lyssningssidor – bygger på /styles.css (färger, typsnitt, knappar, cookie-banner) */
+
+.lyssna-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.lyssna {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg) 16px var(--space-xxl);
+}
+
+.lyssna-card {
+  width: min(440px, 100%);
+  background: var(--cloud);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 14px 0 rgba(15, 47, 59, 0.12);
+  overflow: hidden;
+  text-align: center;
+}
+
+.lyssna-cover {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  object-fit: cover;
+  border-bottom: 2px solid var(--ink);
+  background: var(--plum-light);
+}
+
+.lyssna-info {
+  padding: var(--space-md) var(--space-md) var(--space-xs);
+}
+
+.lyssna-info h1 {
+  font-size: clamp(1.9rem, 7vw, 2.4rem);
+  margin-bottom: 0.1rem;
+}
+
+.lyssna-artist {
+  font-family: var(--marker-font);
+  font-size: 1.45rem;
+  color: var(--plum);
+  margin: 0;
+}
+
+.lyssna-tagline {
+  margin: var(--space-xs) 0 0;
+  font-size: 0.98rem;
+  color: rgba(8, 59, 77, 0.8);
+}
+
+.lyssna-services {
+  list-style: none;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.lyssna-service {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.7rem 0.7rem 0.7rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 6px 0 rgba(15, 47, 59, 0.12);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.lyssna-service:hover,
+.lyssna-service:focus-visible {
+  color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 9px 0 rgba(15, 47, 59, 0.16);
+}
+
+.lyssna-service:active {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 rgba(15, 47, 59, 0.12);
+}
+
+.lyssna-service i {
+  font-size: 1.7rem;
+  width: 2rem;
+  text-align: center;
+}
+
+.lyssna-service__name {
+  flex: 1;
+  font-family: var(--heading-font);
+  font-size: 1.1rem;
+}
+
+.lyssna-service__play {
+  font-family: var(--heading-font);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--yellow);
+}
+
+.lyssna-service--spotify i { color: #1db954; }
+.lyssna-service--apple i { color: #fa2d48; }
+.lyssna-service--youtube i { color: #ff0000; }
+
+.lyssna-footer {
+  text-align: center;
+  padding: var(--space-md) 16px var(--space-xl);
+  font-size: 0.9rem;
+}
+
+.lyssna-footer a { color: var(--ink); }
+.lyssna-footer img { width: 72px; margin: 0 auto var(--space-xs); }
+
+.lyssna-footer button {
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}

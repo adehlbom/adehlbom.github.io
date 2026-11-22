@@ -1,0 +1,21 @@
+# Lyssningssidor (ersätter ToneDen)
+
+En sida per låt: `glitterdalen.se/lyssna/<låt>/`.
+
+## Ny sida
+1. Kopiera mappen `skogens-vaggvisa/` till t.ex. `nya-laten/`.
+2. Byt `cover.webp` (800×800) och `og.jpg` (1200×1200, visas när länken delas).
+3. Ändra titel, meta-taggar, canonical/og:url och de tre länkarna i `index.html`.
+4. Justera `lyssna-config` (pixlar och event) om sidan ska ha andra pixlar.
+
+## Hur botar filtreras
+`lyssna.js` laddar inga pixlar alls om:
+- user agent ser ut som en bot/crawler/headless-webbläsare,
+- `navigator.webdriver` är satt (Selenium, Puppeteer, Playwright),
+- besökaren inte gjort något mänskligt (tryck, scroll, tangent, musrörelse)
+  eller haft sidan synlig i `dwellMs` millisekunder.
+
+Pixlar laddas också bara om besökaren godkänt cookies.
+Klick-event (`Lead` + `StreamingClick`) skickas bara vid riktiga klick.
+
+Testa med `?lyssna_debug=1` i adressen och titta i webbläsarens konsol.
