@@ -20,3 +20,11 @@ Med `"requireConsent": true` i config laddas pixlar först efter cookie-samtycke
 Klick-event (`Lead` + `StreamingClick`) skickas bara vid riktiga klick.
 
 Testa med `?lyssna_debug=1` i adressen och titta i webbläsarens konsol.
+
+## Bryggsida (direkt till Spotify)
+`vaggvisor/spotify/` har `"mode": "redirect"`. Den visar omslaget och en snurra
+i ca en sekund, kör botkontrollerna, skickar PageView + Lead för människor och
+går sedan vidare till Spotify med `location.replace`. Botar (och besökare utan
+JavaScript) skickas till samma länk men utan pixel, så att det inte räknas som
+cloaking. Använd den URL:en i annonsen om du vill hoppa över landningssidan.
+Testa med `?lyssna_debug=1`: då stannar sidan kvar och loggar i konsolen.

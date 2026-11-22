@@ -9,6 +9,9 @@
  *   3. Om sidan har "requireConsent": true laddas pixlar först efter
  *      cookie-samtycke (samma val som resten av glitterdalen.se). Med false
  *      laddas de direkt för människor.
+ *   5. "mode": "redirect" gör sidan till en bryggsida: kontrollerna körs i
+ *      ungefär en sekund, människor får PageView + Lead, och alla (även botar)
+ *      skickas vidare till samma Spotify-länk. Botar får bara ingen pixel.
  *   4. Skickar klick-event (t.ex. Lead) när en riktig människa trycker på
  *      en streamingknapp, och skickar sedan vidare till tjänsten.
  */
@@ -286,4 +289,69 @@
       goWhenSent(href);
     });
   });
+  /* ---------- 5. Bryggsida (mode: "redirect") ---------- */
+  if (cfg.mode === "redirect") {
+    var minMs = typeof cfg.redirectMinMs === "number" ? cfg.redirectMinMs : 900;
+    var started = Date.now();
+
+    var extraBot = function () {
+      if (!window.screen || screen.width === 0 || screen.height === 0) return "no-screen";
+      if (/HeadlessChrome/.test(navigator.userAgent)) return "headless";
+      if (/Chrome/.test(navigator.userAgent) && !/Mobile|Android|CriOS|EdgiOS|FBAN|FBAV|Instagram/.test(navigator.userAgent) && !window.chrome) return "fake-chrome";
+      return null;
+    };
+
+    var target = function () {
+      var a = document.querySelector("a[data-service]");
+      return { href: cfg.redirectTo || (a && a.href), service: (a && a.getAttribute("data-service")) || "spotify" };
+    };
+
+    var redirected = false;
+    var redirect = function (href) {
+      if (redirected) return;
+      redirected = true;
+      log("Skickar vidare till", href);
+      if (debug) return; // stanna kvar vid felsökning
+      window.location.replace(href);
+    };
+
+    var runBridge = function () {
+      var t = target();
+      if (!t.href) return;
+      var reason = isBot || extraBot();
+      if (reason) {
+        log("Bot (" + reason + "): ingen pixel, skickar vidare");
+        return setTimeout(function () { redirect(t.href); }, 300);
+      }
+
+      var finish = function () {
+        if (redirected) return;
+        markHuman("bridge");
+        loadPixels(); // gör inget om samtycke krävs och saknas
+        if (trackingReady) {
+          track("click", { service: t.service, auto: true });
+          var done = function () { redirect(t.href); };
+          var fbScript = document.querySelector('script[src*="fbevents.js"]');
+          if (!fbScript || fbLoaded) return setTimeout(done, 300);
+          fbScript.addEventListener("load", function () { setTimeout(done, 300); });
+          setTimeout(done, 1500);
+        } else {
+          redirect(t.href);
+        }
+      };
+
+      // Vänta tills sidan faktiskt syns (öppnad i bakgrundsflik eller förladdad)
+      var check = setInterval(function () {
+        var elapsed = Date.now() - started;
+        var visible = document.visibilityState === "visible";
+        if ((visible && elapsed >= minMs) || human) {
+          clearInterval(check);
+          finish();
+        }
+      }, 100);
+    };
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", runBridge);
+    else runBridge();
+  }
 })();
