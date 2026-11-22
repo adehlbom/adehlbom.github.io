@@ -156,3 +156,6 @@
 @media (prefers-reduced-motion: reduce) {
   .lyssna-cover { transform: none; }
 }
+
+/* En ensam huvudknapp blir lite större */
+.lyssna-cta .btn:only-child { padding: 1.1rem 1.6rem; font-size: 1.2rem; }
