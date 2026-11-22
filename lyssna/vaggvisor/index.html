@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="sv-SE">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vaggvisor – lugna sånger för läggdags | Glitterdalen</title>
+    <meta name="description" content="Glitterdalens spellista med lugna vaggvisor för läggdags. Lyssna på Spotify, Apple Music eller YouTube Music." />
+    <link rel="canonical" href="https://glitterdalen.se/lyssna/vaggvisor/" />
+
+    <meta property="og:type" content="music.playlist" />
+    <meta property="og:site_name" content="Glitterdalen" />
+    <meta property="og:title" content="Vaggvisor från Glitterdalen" />
+    <meta property="og:description" content="Lugna sånger för läggdags." />
+    <meta property="og:url" content="https://glitterdalen.se/lyssna/vaggvisor/" />
+    <meta property="og:image" content="https://glitterdalen.se/lyssna/vaggvisor/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Caveat+Brush&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/lyssna/lyssna.css" />
+
+    <!--
+      Pixlar och event för just den här sidan.
+      pixels.meta: Meta Pixel-id:n. pixels.gtag: GA4 (G-...) och/eller Google Ads (AW-...).
+      pixels.googleAdsConversions: t.ex. "AW-123/abcDEF" för konvertering vid klick.
+      pixels.tiktok: TikTok Pixel-id:n.
+      events.metaClick: standard-event vid klick på en tjänst (Lead passar för kampanjer).
+      events.metaClickCustom: eget event med samma klick (bra för egna målgrupper).
+      events.metaView: valfritt extra event när en människa sett sidan (t.ex. "ViewContent").
+      dwellMs: hur länge sidan måste vara synlig innan besökaren räknas som människa
+               om den inte tryckt/scrollat. 0 = kräv alltid interaktion.
+    -->
+    <script type="application/json" id="lyssna-config">
+      {
+        "release": "Vaggvisor (spellista)",
+        "pixels": {
+          "meta": ["2354277181586934"],
+          "gtag": ["G-7JHKJS027S"],
+          "googleAdsConversions": [],
+          "tiktok": []
+        },
+        "events": {
+          "metaView": "ViewContent",
+          "metaClick": "Lead",
+          "metaClickCustom": "StreamingClick",
+          "gtagClick": "streaming_click"
+        },
+        "dwellMs": 3000
+      }
+    </script>
+    <script src="/lyssna/lyssna.js" defer></script>
+    <script src="/cookie-consent.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <div class="logo">
+          <a href="/"><img src="/glitterdalen_logo.webp" alt="Glitterdalen" width="80" height="76" /></a>
+        </div>
+        <a class="lyssna-back" href="/"><i class="fas fa-house" aria-hidden="true"></i> Till Glitterdalen</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="lyssna-hero">
+        <div class="container">
+          <div class="lyssna-text">
+            <p class="lyssna-eyebrow">Spellista från Glitterdalen</p>
+            <h1>Vaggvisor</h1>
+            <p class="lyssna-lede">
+              Lugna sånger för läggdags, med vännerna från Glitterdalen. Välj din musiktjänst och låt kvällen bli mjuk och stilla.
+            </p>
+            <!-- TODO: byt till spellistans riktiga länkar -->
+            <div class="lyssna-cta">
+              <a class="btn btn-spotify" data-service="spotify" rel="noopener"
+                 href="https://open.spotify.com/artist/35x1x7RZaz5GPlIS4axyCd">
+                <i class="fab fa-spotify" aria-hidden="true"></i><span>Spotify</span><i class="fas fa-play lyssna-play" aria-hidden="true"></i>
+              </a>
+              <a class="btn btn-apple" data-service="apple_music" rel="noopener"
+                 href="https://music.apple.com/se/search?term=Glitterdalen">
+                <i class="fab fa-apple" aria-hidden="true"></i><span>Apple Music</span><i class="fas fa-play lyssna-play" aria-hidden="true"></i>
+              </a>
+              <a class="btn btn-ytmusic" data-service="youtube_music" rel="noopener"
+                 href="https://www.youtube.com/@Glitterdalen">
+                <i class="fab fa-youtube" aria-hidden="true"></i><span>YouTube Music</span><i class="fas fa-play lyssna-play" aria-hidden="true"></i>
+              </a>
+            </div>
+            <p class="lyssna-save"><i class="fas fa-heart" aria-hidden="true"></i> Spara spellistan, så finns den nära till hands varje kväll.</p>
+          </div>
+          <figure class="lyssna-cover">
+            <img src="cover.webp" width="900" height="900" alt="Omslag till spellistan Vaggvisor: en björnunge sover under ett träd i månsken" />
+            <span class="lyssna-moon" aria-hidden="true">God<br />natt</span>
+          </figure>
+        </div>
+        <div class="lyssna-wave" aria-hidden="true">
+          <svg viewBox="0 0 1440 60" preserveAspectRatio="none" role="presentation"><path d="M0,32 C240,60 480,8 720,28 C960,48 1200,10 1440,30 L1440,60 L0,60 Z"></path></svg>
+        </div>
+      </section>
+
+      <section class="lyssna-why intro-section">
+        <div class="container">
+          <h2>Därför somnar barn till Glitterdalen</h2>
+          <div class="value-points">
+            <article class="value-card">
+              <h3>Mjukt och lugnt</h3>
+              <p>Stilla melodier som hjälper barnet att varva ner när det är dags att sova.</p>
+            </article>
+            <article class="value-card">
+              <h3>Snälla vänner</h3>
+              <p>Vännerna från Glitterdalen, utan skrämmande moment. Bara värme och trygghet.</p>
+            </article>
+            <article class="value-card">
+              <h3>Samma ritual varje kväll</h3>
+              <p>Starta spellistan vid nattning, så blir den en signal om att dagen är slut.</p>
+            </article>
+          </div>
+          <p class="lyssna-home"><a class="btn btn-secondary" href="/">Upptäck mer i Glitterdalen</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-logo">
+            <img src="/glitterdalen_logo.webp" alt="Glitterdalen" width="80" height="76" loading="lazy" />
+          </div>
+          <div class="footer-contact">
+            <a href="/integritetspolicy.html" class="contact-link" rel="nofollow"><i class="fas fa-shield-heart"></i> Integritetspolicy</a>
+            <button id="manage-cookies" class="contact-link cookie-link"><i class="fas fa-cookie-bite"></i> Hantera cookies</button>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© 2025–2026 Glitterdalen. Alla rättigheter förbehållna.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Cookie-banner (samma som på startsidan, använder /cookie-consent.js) -->
+    <div id="cookie-banner" class="cookie-banner">
+      <div class="cookie-content">
+        <div class="cookie-icon"><i class="fas fa-cookie-bite"></i></div>
+        <p>
+          Vi använder cookies för att mäta och förbättra våra annonser. Läs mer i vår
+          <a href="/integritetspolicy.html" class="cookie-policy-link" rel="nofollow">integritetspolicy</a>.
+          Du kan alltid ändra ditt val.
+        </p>
+        <div class="cookie-buttons">
+          <button id="accept-cookies" class="btn btn-primary">Acceptera alla</button>
+          <button id="decline-cookies" class="btn btn-outline">Endast nödvändiga</button>
+          <button id="manage-cookies-banner" class="btn btn-ghost">Hantera inställningar</button>
+        </div>
+        <div class="cookie-preferences" id="cookie-preferences" aria-label="Hantera cookie-inställningar">
+          <div class="cookie-preference-row">
+            <div>
+              <strong>Analys &amp; marknadsföring</strong>
+              <p>Meta Pixel och Google Analytics, för att mäta våra annonser.</p>
+            </div>
+            <label class="cookie-toggle">
+              <span class="visually-hidden">Tillåt analys- och marknadsföringscookies</span>
+              <input type="checkbox" id="analytics-toggle" />
+              <span class="cookie-toggle__track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="cookie-preference-actions">
+            <button id="save-cookie-preferences" class="btn btn-primary">Spara val</button>
+            <button id="cancel-cookie-preferences" class="btn btn-outline">Avbryt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

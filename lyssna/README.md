@@ -1,9 +1,9 @@
 # Lyssningssidor (ersätter ToneDen)
 
-En sida per låt: `glitterdalen.se/lyssna/<låt>/`.
+En sida per låt eller spellista: `glitterdalen.se/lyssna/<låt>/`.
 
 ## Ny sida
-1. Kopiera mappen `skogens-vaggvisa/` till t.ex. `nya-laten/`.
+1. Kopiera mappen `vaggvisor/` till t.ex. `nya-sidan/`.
 2. Byt `cover.webp` (800×800) och `og.jpg` (1200×1200, visas när länken delas).
 3. Ändra titel, meta-taggar, canonical/og:url och de tre länkarna i `index.html`.
 4. Justera `lyssna-config` (pixlar och event) om sidan ska ha andra pixlar.
