@@ -15,7 +15,8 @@ En sida per låt eller spellista: `glitterdalen.se/lyssna/<låt>/`.
 - besökaren inte gjort något mänskligt (tryck, scroll, tangent, musrörelse)
   eller haft sidan synlig i `dwellMs` millisekunder.
 
-Pixlar laddas också bara om besökaren godkänt cookies.
+Med `"requireConsent": true` i config laddas pixlar först efter cookie-samtycke
+(och sidan behöver cookie-bannern + `/cookie-consent.js`). Vaggvisor-sidan kör `false`.
 Klick-event (`Lead` + `StreamingClick`) skickas bara vid riktiga klick.
 
 Testa med `?lyssna_debug=1` i adressen och titta i webbläsarens konsol.

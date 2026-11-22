@@ -35,6 +35,7 @@
       events.metaClick: standard-event vid klick på en tjänst (Lead passar för kampanjer).
       events.metaClickCustom: eget event med samma klick (bra för egna målgrupper).
       events.metaView: valfritt extra event när en människa sett sidan (t.ex. "ViewContent").
+      requireConsent: false = pixlarna laddas utan cookie-banner (botfiltret gäller ändå).
       dwellMs: hur länge sidan måste vara synlig innan besökaren räknas som människa
                om den inte tryckt/scrollat. 0 = kräv alltid interaktion.
     -->
@@ -53,11 +54,11 @@
           "metaClickCustom": "StreamingClick",
           "gtagClick": "streaming_click"
         },
-        "dwellMs": 3000
+        "dwellMs": 3000,
+        "requireConsent": false
       }
     </script>
     <script src="/lyssna/lyssna.js" defer></script>
-    <script src="/cookie-consent.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -127,7 +128,6 @@
           </div>
           <div class="footer-contact">
             <a href="/integritetspolicy.html" class="contact-link" rel="nofollow"><i class="fas fa-shield-heart"></i> Integritetspolicy</a>
-            <button id="manage-cookies" class="contact-link cookie-link"><i class="fas fa-cookie-bite"></i> Hantera cookies</button>
           </div>
         </div>
         <div class="footer-bottom">
@@ -135,39 +135,5 @@
         </div>
       </div>
     </footer>
-
-    <!-- Cookie-banner (samma som på startsidan, använder /cookie-consent.js) -->
-    <div id="cookie-banner" class="cookie-banner">
-      <div class="cookie-content">
-        <div class="cookie-icon"><i class="fas fa-cookie-bite"></i></div>
-        <p>
-          Vi använder cookies för att mäta och förbättra våra annonser. Läs mer i vår
-          <a href="/integritetspolicy.html" class="cookie-policy-link" rel="nofollow">integritetspolicy</a>.
-          Du kan alltid ändra ditt val.
-        </p>
-        <div class="cookie-buttons">
-          <button id="accept-cookies" class="btn btn-primary">Acceptera alla</button>
-          <button id="decline-cookies" class="btn btn-outline">Endast nödvändiga</button>
-          <button id="manage-cookies-banner" class="btn btn-ghost">Hantera inställningar</button>
-        </div>
-        <div class="cookie-preferences" id="cookie-preferences" aria-label="Hantera cookie-inställningar">
-          <div class="cookie-preference-row">
-            <div>
-              <strong>Analys &amp; marknadsföring</strong>
-              <p>Meta Pixel och Google Analytics, för att mäta våra annonser.</p>
-            </div>
-            <label class="cookie-toggle">
-              <span class="visually-hidden">Tillåt analys- och marknadsföringscookies</span>
-              <input type="checkbox" id="analytics-toggle" />
-              <span class="cookie-toggle__track" aria-hidden="true"></span>
-            </label>
-          </div>
-          <div class="cookie-preference-actions">
-            <button id="save-cookie-preferences" class="btn btn-primary">Spara val</button>
-            <button id="cancel-cookie-preferences" class="btn btn-outline">Avbryt</button>
-          </div>
-        </div>
-      </div>
-    </div>
   </body>
 </html>

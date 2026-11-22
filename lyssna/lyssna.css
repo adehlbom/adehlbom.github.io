@@ -159,3 +159,32 @@
 
 /* En ensam huvudknapp blir lite större */
 .lyssna-cta .btn:only-child { padding: 1.1rem 1.6rem; font-size: 1.2rem; }
+
+/* Samtyckesfråga vid klick */
+.lyssna-consent {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: end center;
+  padding: 16px max(16px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(8, 24, 32, 0.55);
+}
+.lyssna-consent[hidden] { display: none; }
+.lyssna-consent__box {
+  width: min(440px, 100%);
+  background: var(--cloud);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 0 rgba(0, 0, 0, 0.25);
+  padding: var(--space-md);
+  text-align: left;
+}
+.lyssna-consent__title { font-family: var(--heading-font); font-size: 1.4rem; font-weight: 700; margin-bottom: var(--space-xs); }
+.lyssna-consent__box p { margin-bottom: var(--space-sm); }
+.lyssna-consent__box a { color: var(--teal); text-decoration: underline; }
+.lyssna-consent__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
+.lyssna-consent__buttons .btn { padding: 0.75rem 0.5rem; font-size: 0.95rem; }
+@media (min-width: 761px) { .lyssna-consent { place-items: center; } }
+@media (max-width: 380px) { .lyssna-consent__buttons { grid-template-columns: 1fr; } }

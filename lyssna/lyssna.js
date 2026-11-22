@@ -6,8 +6,9 @@
  *   1. Filtrerar bort uppenbara botar (user agent, webdriver, headless).
  *   2. Väntar på en mänsklig signal (tryck, scroll, tangent, musrörelse)
  *      eller att sidan varit synlig en stund, innan pixlarna laddas.
- *   3. Laddar pixlar först när besökaren godkänt cookies (samma val som
- *      resten av glitterdalen.se, nyckeln "cookie-consent" i localStorage).
+ *   3. Om sidan har "requireConsent": true laddas pixlar först efter
+ *      cookie-samtycke (samma val som resten av glitterdalen.se). Med false
+ *      laddas de direkt för människor.
  *   4. Skickar klick-event (t.ex. Lead) när en riktig människa trycker på
  *      en streamingknapp, och skickar sedan vidare till tjänsten.
  */
@@ -25,6 +26,8 @@
   var ev = cfg.events || {};
   var dwellMs = typeof cfg.dwellMs === "number" ? cfg.dwellMs : 3000;
   var debug = /[?&]lyssna_debug=1/.test(location.search);
+  // requireConsent: false = pixlar laddas utan cookie-samtycke (botfiltret gäller fortfarande)
+  var requireConsent = cfg.requireConsent !== false;
 
   function log() {
     if (debug) console.log.apply(console, ["[lyssna]"].concat([].slice.call(arguments)));
@@ -90,6 +93,7 @@
 
   /* ---------- 3. Samtycke + laddning av pixlar ---------- */
   function hasConsent() {
+    if (!requireConsent) return true;
     try {
       return localStorage.getItem("cookie-consent") === "accepted";
     } catch (e) {
@@ -98,6 +102,7 @@
   }
 
   var trackingReady = false;
+  var fbLoaded = false;
   function loadPixels() {
     if (trackingReady || isBot) return;
     trackingReady = true;
@@ -112,6 +117,8 @@
       document,'script','https://connect.facebook.net/en_US/fbevents.js');
       /* eslint-enable */
       meta.forEach(function (id) { window.fbq("init", String(id)); });
+      var fbs = document.querySelector('script[src*="fbevents.js"]');
+      if (fbs) fbs.addEventListener("load", function () { fbLoaded = true; });
     }
 
     var gtags = pixels.gtag || [];
@@ -193,21 +200,90 @@
   document.addEventListener("DOMContentLoaded", maybeStart);
 
   /* ---------- 4. Streamingknappar ---------- */
+  function consentState() {
+    try {
+      return localStorage.getItem("cookie-consent"); // "accepted" | "declined" | null
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setConsent(value) {
+    try { localStorage.setItem("cookie-consent", value); } catch (e) { /* privat läge */ }
+    var banner = document.getElementById("cookie-banner");
+    if (banner) { banner.classList.remove("show"); banner.style.display = "none"; }
+  }
+
+  // Vänta tills Metas skript hunnit ladda (max 1,5 s) så att eventet hinner iväg
+  function goWhenSent(href) {
+    var done = false;
+    function go() { if (!done) { done = true; window.location.href = href; } }
+    var fbScript = document.querySelector('script[src*="fbevents.js"]');
+    if (!fbScript || fbLoaded) return setTimeout(go, 350);
+    fbScript.addEventListener("load", function () { setTimeout(go, 300); });
+    setTimeout(go, 1500);
+  }
+
+  // Samtyckesfråga i samma ögonblick som besökaren trycker på knappen
+  var dialog = null;
+  function askConsent(onAnswer) {
+    if (!dialog) {
+      dialog = document.createElement("div");
+      dialog.className = "lyssna-consent";
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-labelledby", "lyssna-consent-title");
+      dialog.innerHTML =
+        '<div class="lyssna-consent__box">' +
+        '<p class="lyssna-consent__title" id="lyssna-consent-title">Innan du lyssnar</p>' +
+        '<p>Får vi använda cookies för att se att du kom hit via vår annons? Det hjälper Glitterdalen att nå fler familjer. ' +
+        '<a href="/integritetspolicy.html" rel="nofollow">Integritetspolicy</a></p>' +
+        '<div class="lyssna-consent__buttons">' +
+        '<button type="button" class="btn btn-primary" data-answer="accepted">Ja, och lyssna</button>' +
+        '<button type="button" class="btn btn-outline" data-answer="declined">Nej, bara lyssna</button>' +
+        "</div></div>";
+      document.body.appendChild(dialog);
+    }
+    dialog.hidden = false;
+    dialog.querySelector("button").focus();
+    dialog.onclick = function (ev) {
+      var b = ev.target.closest("button[data-answer]");
+      if (!b) return;
+      dialog.hidden = true;
+      onAnswer(b.getAttribute("data-answer"));
+    };
+  }
+
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-service]");
     if (!a) return;
     if (!e.isTrusted) return;
+    if (isBot) return; // botar: länken fungerar, inget spåras
     markHuman("click"); // ett riktigt klick är alltid en människa
-    if (!trackingReady) return; // inget samtycke: låt länken bara fungera
 
+    // Ny flik / mittenklick: spåra om vi får, men låt webbläsaren sköta navigeringen
+    var modified = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || a.target === "_blank";
     var service = a.getAttribute("data-service");
-    track("click", { service: service });
-
-    // Ny flik / mittenklick: låt webbläsaren sköta det
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || a.target === "_blank") return;
-
-    e.preventDefault();
     var href = a.href;
-    setTimeout(function () { window.location.href = href; }, 350);
+
+    if (trackingReady) {
+      track("click", { service: service });
+      if (modified) return;
+      e.preventDefault();
+      goWhenSent(href);
+      return;
+    }
+
+    if (consentState() === "declined" || modified) return; // nekat tidigare: gå direkt
+
+    // Inget val gjort än: fråga nu
+    e.preventDefault();
+    askConsent(function (answer) {
+      setConsent(answer);
+      if (answer !== "accepted") { window.location.href = href; return; }
+      loadPixels();
+      track("click", { service: service });
+      goWhenSent(href);
+    });
   });
 })();
