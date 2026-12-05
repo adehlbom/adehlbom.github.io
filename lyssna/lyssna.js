@@ -6,9 +6,10 @@
  *   1. Filtrerar bort uppenbara botar (user agent, webdriver, headless).
  *   2. Väntar på en mänsklig signal (tryck, scroll, tangent, musrörelse)
  *      eller att sidan varit synlig en stund, innan pixlarna laddas.
- *   3. Om sidan har "requireConsent": true laddas pixlar först efter
- *      cookie-samtycke (samma val som resten av glitterdalen.se). Med false
- *      laddas de direkt för människor.
+ *   3. Om sidan har "requireConsent": true visas en cookieruta (Silktide
+ *      Consent Manager, /lyssna/vendor/silktide/). Statistik styr Google,
+ *      Marknadsföring styr Meta och TikTok. Med false laddas allt direkt
+ *      för människor.
  *   5. "mode": "redirect" gör sidan till en bryggsida: kontrollerna körs i
  *      ungefär en sekund, människor får PageView + Lead, och alla (även botar)
  *      skickas vidare till samma Spotify-länk. Botar får bara ingen pixel.
@@ -95,57 +96,82 @@
   }
 
   /* ---------- 3. Samtycke + laddning av pixlar ---------- */
-  function hasConsent() {
-    if (!requireConsent) return true;
-    try {
-      return localStorage.getItem("cookie-consent") === "accepted";
-    } catch (e) {
-      return false;
-    }
+  /*
+   * Samtycke per kategori (Silktide Consent Manager):
+   *   statistik       -> Google Analytics / Google Ads (gtag)
+   *   marknadsforing  -> Meta Pixel och TikTok
+   * Med "requireConsent": false räknas båda som godkända.
+   */
+  var allowed = { statistik: !requireConsent, marknadsforing: !requireConsent };
+  var loaded = { meta: false, gtag: false, tiktok: false };
+  var trackingReady = false; // minst en pixel laddad
+  var fbLoaded = false;
+
+  // Google Consent Mode: allt nekat tills besökaren valt (Silktide uppdaterar det)
+  if ((pixels.gtag || []).length && !isBot) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag("consent", "default", {
+      analytics_storage: requireConsent ? "denied" : "granted",
+      ad_storage: requireConsent ? "denied" : "granted",
+      ad_user_data: requireConsent ? "denied" : "granted",
+      ad_personalization: requireConsent ? "denied" : "granted"
+    });
   }
 
-  var trackingReady = false;
-  var fbLoaded = false;
-  function loadPixels() {
-    if (trackingReady || isBot) return;
-    trackingReady = true;
-
+  function loadMeta() {
     var meta = pixels.meta || [];
-    if (meta.length) {
-      /* eslint-disable */
-      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-      document,'script','https://connect.facebook.net/en_US/fbevents.js');
-      /* eslint-enable */
-      meta.forEach(function (id) { window.fbq("init", String(id)); });
-      var fbs = document.querySelector('script[src*="fbevents.js"]');
-      if (fbs) fbs.addEventListener("load", function () { fbLoaded = true; });
-    }
+    if (loaded.meta || !meta.length) return false;
+    loaded.meta = true;
+    /* eslint-disable */
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    /* eslint-enable */
+    meta.forEach(function (id) { window.fbq("init", String(id)); });
+    var fbs = document.querySelector('script[src*="fbevents.js"]');
+    if (fbs) fbs.addEventListener("load", function () { fbLoaded = true; });
+    return true;
+  }
 
+  function loadGtag() {
     var gtags = pixels.gtag || [];
-    if (gtags.length) {
-      var s = document.createElement("script");
-      s.async = true;
-      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gtags[0]);
-      document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
-      window.gtag("js", new Date());
-      gtags.forEach(function (id) { window.gtag("config", id); });
-    }
+    if (loaded.gtag || !gtags.length) return false;
+    loaded.gtag = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gtags[0]);
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    gtags.forEach(function (id) { window.gtag("config", id); });
+    return true;
+  }
 
+  function loadTiktok() {
     var tiktok = pixels.tiktok || [];
-    if (tiktok.length) {
-      /* eslint-disable */
-      !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript",o.async=!0,o.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)}}(window,document,"ttq");
-      /* eslint-enable */
-      tiktok.forEach(function (id) { window.ttq.load(String(id)); });
-    }
+    if (loaded.tiktok || !tiktok.length) return false;
+    loaded.tiktok = true;
+    /* eslint-disable */
+    !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript",o.async=!0,o.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)}}(window,document,"ttq");
+    /* eslint-enable */
+    tiktok.forEach(function (id) { window.ttq.load(String(id)); });
+    return true;
+  }
 
-    log("Pixlar laddade", pixels);
-    track("pageView");
+  // Laddar det som besökaren godkänt, men bara för människor
+  function loadPixels() {
+    if (isBot || !human) return;
+    var fresh = { meta: false, gtag: false, tiktok: false };
+    if (allowed.marknadsforing) { fresh.meta = loadMeta(); fresh.tiktok = loadTiktok(); }
+    if (allowed.statistik) fresh.gtag = loadGtag();
+    if (!fresh.meta && !fresh.gtag && !fresh.tiktok) return;
+    trackingReady = loaded.meta || loaded.gtag || loaded.tiktok;
+    log("Pixlar laddade", loaded);
+    track("pageView", { only: fresh });
   }
 
   function eventId() {
@@ -162,7 +188,8 @@
     var release = cfg.release || document.title;
     var id = eventId(); // samma id i alla pixlar, för dedupe mot Conversions API senare
 
-    if (window.fbq) {
+    var only = data.only || loaded;
+    if (loaded.meta && only.meta) {
       if (kind === "pageView") {
         window.fbq("track", "PageView", {}, { eventID: id });
         if (ev.metaView) window.fbq("track", ev.metaView, { content_name: release }, { eventID: id + "-v" });
@@ -172,7 +199,7 @@
         if (ev.metaClickCustom) window.fbq("trackCustom", ev.metaClickCustom, params, { eventID: id + "-c" });
       }
     }
-    if (window.gtag) {
+    if (loaded.gtag && only.gtag) {
       if (kind === "click") {
         window.gtag("event", ev.gtagClick || "streaming_click", {
           release: release,
@@ -184,23 +211,14 @@
         });
       }
     }
-    if (window.ttq) {
+    if (loaded.tiktok && only.tiktok) {
       if (kind === "pageView") window.ttq.page();
       else if (kind === "click") window.ttq.track(ev.tiktokClick || "ClickButton", { content_name: release, description: data.service });
     }
     log("Event", kind, data);
   }
 
-  function maybeStart() {
-    if (isBot) return;
-    if (hasConsent()) onHuman(loadPixels);
-  }
-
-  // cookie-consent.js anropar dessa när besökaren trycker "Acceptera"
-  window.initializeFacebookPixel = maybeStart;
-  window.initializeGoogleAnalytics = maybeStart;
-
-  document.addEventListener("DOMContentLoaded", maybeStart);
+  onHuman(loadPixels);
 
   /* Tillåt bara vanliga webblänkar som mål (aldrig javascript: eller data:) */
   function safeUrl(href) {
@@ -212,20 +230,7 @@
     }
   }
 
-  /* ---------- 4. Streamingknappar ---------- */
-  function consentState() {
-    try {
-      return localStorage.getItem("cookie-consent"); // "accepted" | "declined" | null
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function setConsent(value) {
-    try { localStorage.setItem("cookie-consent", value); } catch (e) { /* privat läge */ }
-    var banner = document.getElementById("cookie-banner");
-    if (banner) { banner.classList.remove("show"); banner.style.display = "none"; }
-  }
+  /* ---------- 4. Cookieruta (Silktide) + streamingknappar ---------- */
 
   // Vänta tills Metas skript hunnit ladda (max 1,5 s) så att eventet hinner iväg
   function goWhenSent(href) {
@@ -237,48 +242,85 @@
     setTimeout(go, 1500);
   }
 
-  /*
-   * Samtyckesruta: centrerad ruta med lätt tonad bakgrund som visas direkt.
-   * Den blockerar inte: knappen bakom går att trycka på ändå. "Godkänn" och
-   * "Endast nödvändiga" är lika stora och lika lätta att trycka på.
-   */
-  var dialog = null;
-  function closeConsent() { if (dialog) dialog.hidden = true; }
-  function showConsent() {
-    if (!dialog) {
-      dialog = document.createElement("div");
-      dialog.className = "lyssna-consent";
-      dialog.innerHTML =
-        '<div class="lyssna-consent__box" role="dialog" aria-labelledby="lyssna-consent-title" aria-describedby="lyssna-consent-text">' +
-        '<p class="lyssna-consent__title" id="lyssna-consent-title">Cookies</p>' +
-        '<p id="lyssna-consent-text">Vi vill använda cookies från Meta och Google för att se hur våra annonser fungerar. ' +
-        '<a href="/integritetspolicy.html" rel="nofollow">Läs mer</a></p>' +
-        '<div class="lyssna-consent__buttons">' +
-        '<button type="button" class="btn lyssna-consent__btn lyssna-consent__btn--accept" data-answer="accepted">Godkänn</button>' +
-        '<button type="button" class="btn lyssna-consent__btn lyssna-consent__btn--reject" data-answer="declined">Avvisa</button>' +
-        "</div></div>";
-      document.body.appendChild(dialog);
-      dialog.addEventListener("click", function (ev) {
-        var btn = ev.target.closest("button[data-answer]");
-        if (!btn) return;
-        var answer = btn.getAttribute("data-answer");
-        setConsent(answer);
-        closeConsent();
-        if (answer === "accepted") {
-          markHuman("consent");
-          loadPixels();
-        }
-      });
+  var consentUiReady = false; // efter init: callbacks kommer från besökarens egna val
+  function setAllowed(id, value) {
+    allowed[id] = value;
+    if (!value) return;
+    if (consentUiReady) markHuman("consent"); // ett aktivt val i rutan är en människa
+    loadPixels();
+  }
+
+  var CONSENT_TEXT = {
+    prompt: {
+      description:
+        "<p>Vi använder cookies för att förbättra din upplevelse, visa relevant innehåll och analysera vår trafik. " +
+        '<a href="/integritetspolicy.html" rel="nofollow">Läs mer</a></p>',
+      acceptAllButtonText: "Godkänn alla",
+      acceptAllButtonAccessibleLabel: "Godkänn alla cookies",
+      rejectNonEssentialButtonText: "Avvisa icke nödvändiga",
+      rejectNonEssentialButtonAccessibleLabel: "Avvisa alla cookies som inte är nödvändiga",
+      preferencesButtonText: "Inställningar",
+      preferencesButtonAccessibleLabel: "Välj vilka cookies du godkänner"
+    },
+    preferences: {
+      title: "Anpassa dina cookieval",
+      description:
+        "<p>Vi respekterar din rätt till integritet. Du kan välja att inte tillåta vissa typer av cookies. " +
+        "Dina val gäller på hela webbplatsen.</p>",
+      saveButtonText: "Spara och stäng",
+      saveButtonAccessibleLabel: "Spara dina cookieval",
+      creditLinkText: "Hämta den här cookierutan gratis",
+      creditLinkAccessibleLabel: "Till Silktide Consent Manager"
     }
-    dialog.hidden = false;
+  };
+
+  function initConsentUi() {
+    var stcm = window.silktideConsentManager;
+    if (!stcm || !stcm.init) return console.warn("[lyssna] Silktide saknas, inga pixlar laddas");
+    stcm.init({
+      consentTypes: [
+        {
+          id: "nodvandiga",
+          label: "Nödvändiga",
+          description: "<p>Behövs för att sidan ska fungera, till exempel för att komma ihåg dina cookieval. Kan inte stängas av.</p>",
+          required: true
+        },
+        {
+          id: "statistik",
+          label: "Statistik",
+          description: "<p>Hjälper oss förstå hur besökare hittar hit och använder sidan (Google Analytics).</p>",
+          defaultValue: false,
+          gtag: "analytics_storage",
+          onAccept: function () { setAllowed("statistik", true); },
+          onReject: function () { setAllowed("statistik", false); }
+        },
+        {
+          id: "marknadsforing",
+          label: "Marknadsföring",
+          description: "<p>Används för att mäta hur våra annonser fungerar och visa mer relevanta annonser (Meta och TikTok).</p>",
+          defaultValue: false,
+          gtag: ["ad_storage", "ad_user_data", "ad_personalization"],
+          onAccept: function () { setAllowed("marknadsforing", true); },
+          onReject: function () { setAllowed("marknadsforing", false); }
+        }
+      ],
+      text: CONSENT_TEXT,
+      prompt: { position: "center" },
+      icon: { position: "bottomLeft" },
+      backdrop: { show: true },
+      namespace: "glitterdalen",
+      debug: debug
+    });
+    consentUiReady = true;
+    var manage = document.getElementById("manage-cookies");
+    if (manage) manage.addEventListener("click", function (e) {
+      e.preventDefault();
+      var inst = stcm.getInstance && stcm.getInstance();
+      if (inst && inst.toggleModal) inst.toggleModal(true);
+    });
   }
 
   if (requireConsent && !isBot) {
-    var initConsentUi = function () {
-      if (!consentState()) showConsent();
-      var manage = document.getElementById("manage-cookies");
-      if (manage) manage.addEventListener("click", function (ev) { ev.preventDefault(); showConsent(); });
-    };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initConsentUi);
     else initConsentUi();
   }
