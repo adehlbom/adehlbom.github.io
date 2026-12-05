@@ -79,3 +79,79 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+// Nyhetsbrevet: formuläret i sektionen #nyhetsbrev (MailerLite)
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.querySelector('[data-signup-form]');
+  if (!form) return;
+
+  const emailInput = form.querySelector('[data-email-input]');
+  const submitButton = form.querySelector('button[type="submit"]');
+  const successMessage = document.getElementById('success');
+  const closeSuccessButton = document.querySelector('.close-success');
+  if (!emailInput || !submitButton) return;
+
+  const parseMailerLiteResponse = async (response) => {
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch (error) {
+      const match = text.match(/\{.*\}/s);
+      if (match) {
+        try {
+          return JSON.parse(match[0]);
+        } catch (innerError) {
+          // faller igenom
+        }
+      }
+      return { success: /success/i.test(text) };
+    }
+  };
+
+  const closeSuccess = () => {
+    if (!successMessage) return;
+    successMessage.classList.add('hidden');
+    emailInput.value = '';
+    emailInput.focus();
+  };
+
+  if (closeSuccessButton) closeSuccessButton.addEventListener('click', closeSuccess);
+  if (successMessage) {
+    successMessage.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeSuccess();
+    });
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    submitButton.disabled = true;
+    submitButton.setAttribute('aria-busy', 'true');
+
+    const formData = new URLSearchParams({
+      'fields[email]': emailInput.value,
+      'ml-submit': '1'
+    });
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formData
+      });
+      if (!response.ok) throw new Error(`MailerLite returned status ${response.status}`);
+      const result = await parseMailerLiteResponse(response);
+      if (!result || !result.success) throw new Error('Unexpected response from MailerLite.');
+
+      if (successMessage) {
+        successMessage.classList.remove('hidden');
+        successMessage.focus();
+      }
+    } catch (error) {
+      console.error('Signup failed:', error);
+      alert('Något gick fel. Försök igen eller kontakta oss på info@glitterdalen.se.');
+    } finally {
+      submitButton.disabled = false;
+      submitButton.removeAttribute('aria-busy');
+    }
+  });
+});

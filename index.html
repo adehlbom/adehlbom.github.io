@@ -83,7 +83,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Caveat+Brush&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/styles.css?v=2026-12-06c" />
     <link rel="stylesheet" href="/vendor/silktide/silktide-consent-manager.css" />
     <link rel="stylesheet" href="/glitterdalen-consent.css" />
     <link
@@ -633,36 +633,56 @@
                     </span>
                   </button>
                 </div>
+
               </div>
             </div>
           </div>
         </div>
+
+        <div id="success" class="success-message hidden" role="status" aria-live="polite" tabindex="-1">
+          <div class="success-content cartoon-bubble">
+            <div class="success-icon animate-tada">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Tack för din anmälan till Glitterdalen!</h3>
+            <p>Din e-postadress är nu registrerad för nyheter från Glitterdalen.</p>
+            <button class="btn btn-secondary close-success cartoon-bubble">Stäng</button>
+          </div>
+        </div>
       </section>
 
-      <!-- Social Media Section -->
-      <section id="sociala-medier" class="social-section">
+      <!-- Newsletter Section -->
+      <section id="nyhetsbrev" class="newsletter-band">
         <div class="container">
-          <h2 class="section-title">Följ Glitterdalen på sociala medier</h2>
-          <p class="section-text">Se karaktärerna komma till liv genom illustrationer, lyssna på nya låtar och få sneak peeks från nästa äventyr.</p>
-          
-          <div class="social-links">
-            <a href="https://www.instagram.com/glitterdalen/" target="_blank" rel="noopener noreferrer" class="social-link instagram cartoon-card">
-              <i class="fab fa-instagram"></i>
-              <span>Instagram</span>
-            </a>
-            <a href="https://www.tiktok.com/@glitterdalen" target="_blank" rel="noopener noreferrer" class="social-link tiktok cartoon-card">
-              <i class="fab fa-tiktok"></i>
-              <span>TikTok</span>
-            </a>
-            <a href="https://open.spotify.com/artist/35x1x7RZaz5GPlIS4axyCd?si=d26c7821aa654469" target="_blank" rel="noopener noreferrer" class="social-link spotify cartoon-card">
-              <i class="fab fa-spotify"></i>
-              <span>Spotify</span>
-            </a>
-            <a href="https://www.youtube.com/@Glitterdalen" target="_blank" rel="noopener noreferrer" class="social-link youtube cartoon-card">
-              <i class="fab fa-youtube"></i>
-              <span>YouTube</span>
-            </a>
+          <div class="newsletter-band__inner">
+            <div class="newsletter-band__copy">
+              <h2 class="newsletter-band__title"><i class="fas fa-envelope-open-text" aria-hidden="true"></i> Nyhetsbrev</h2>
+              <p>Få ett mejl när nya låtar, sagor eller videos släpps. Ingen spam, lovar.</p>
+            </div>
+            <form
+              id="signup-form"
+              data-signup-form
+              action="https://assets.mailerlite.com/jsonp/1255993/forms/142396205183272375/subscribe"
+              method="post"
+              class="newsletter-band__form"
+            >
+              <label for="email" class="visually-hidden">E-postadress</label>
+              <input
+                id="email"
+                type="email"
+                name="fields[email]"
+                placeholder="Din e-postadress"
+                required
+                autocomplete="email"
+                class="form-input cartoon-input"
+                data-email-input
+              />
+              <button type="submit" class="btn btn-primary">Prenumerera</button>
+            </form>
           </div>
+          <p class="newsletter-band__note">
+            Du kan avregistrera dig när som helst. Läs mer i vår <a href="/integritetspolicy.html">integritetspolicy</a>.
+          </p>
         </div>
       </section>
     </main>
@@ -673,9 +693,18 @@
           <div class="footer-logo">
             <img src="/glitterdalen_logo.webp" alt="Glitterdalen" width="80" height="76" loading="lazy" />
           </div>
+          <div class="footer-social" aria-label="Glitterdalen i sociala medier">
+            <a href="https://www.instagram.com/glitterdalen/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.tiktok.com/@glitterdalen" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+            <a href="https://open.spotify.com/artist/35x1x7RZaz5GPlIS4axyCd" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><i class="fab fa-spotify"></i></a>
+            <a href="https://www.youtube.com/@Glitterdalen" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          </div>
           <div class="footer-contact">
             <a href="mailto:info@glitterdalen.se" class="contact-link">
               <i class="fas fa-envelope"></i> info@glitterdalen.se
+            </a>
+            <a href="#nyhetsbrev" class="contact-link">
+              <i class="fas fa-envelope-open-text"></i> Nyhetsbrev
             </a>
             <button id="manage-cookies" class="contact-link cookie-link">
               <i class="fas fa-cookie-bite"></i> Hantera cookies
