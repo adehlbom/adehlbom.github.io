@@ -6,8 +6,8 @@
  *   1. Filtrerar bort uppenbara botar (user agent, webdriver, headless).
  *   2. Väntar på en mänsklig signal (tryck, scroll, tangent, musrörelse)
  *      eller att sidan varit synlig en stund, innan pixlarna laddas.
- *   3. Om sidan har "requireConsent": true visas en cookieruta (Silktide
- *      Consent Manager, /lyssna/vendor/silktide/). Statistik styr Google,
+ *   3. Om sidan har "requireConsent": true visas hela sajtens cookieruta
+ *      (/glitterdalen-consent.js, Silktide). Statistik styr Google,
  *      Marknadsföring styr Meta och TikTok. Med false laddas allt direkt
  *      för människor.
  *   5. "mode": "redirect" gör sidan till en bryggsida: kontrollerna körs i
@@ -242,86 +242,21 @@
     setTimeout(go, 1500);
   }
 
-  var consentUiReady = false; // efter init: callbacks kommer från besökarens egna val
-  function setAllowed(id, value) {
+  // Valen kommer från den gemensamma cookierutan (/glitterdalen-consent.js)
+  function setAllowed(id, value, byUser) {
     allowed[id] = value;
     if (!value) return;
-    if (consentUiReady) markHuman("consent"); // ett aktivt val i rutan är en människa
+    if (byUser) markHuman("consent"); // ett aktivt val i rutan är en människa
     loadPixels();
   }
 
-  var CONSENT_TEXT = {
-    prompt: {
-      description:
-        "<p>Vi använder cookies för att förbättra din upplevelse, visa relevant innehåll och analysera vår trafik. " +
-        '<a href="/integritetspolicy.html" rel="nofollow">Läs mer</a></p>',
-      acceptAllButtonText: "Godkänn alla",
-      acceptAllButtonAccessibleLabel: "Godkänn alla cookies",
-      rejectNonEssentialButtonText: "Avvisa icke nödvändiga",
-      rejectNonEssentialButtonAccessibleLabel: "Avvisa alla cookies som inte är nödvändiga",
-      preferencesButtonText: "Inställningar",
-      preferencesButtonAccessibleLabel: "Välj vilka cookies du godkänner"
-    },
-    preferences: {
-      title: "Anpassa dina cookieval",
-      description:
-        "<p>Vi respekterar din rätt till integritet. Du kan välja att inte tillåta vissa typer av cookies. " +
-        "Dina val gäller på hela webbplatsen.</p>",
-      saveButtonText: "Spara och stäng",
-      saveButtonAccessibleLabel: "Spara dina cookieval",
-      creditLinkText: "Hämta den här cookierutan gratis",
-      creditLinkAccessibleLabel: "Till Silktide Consent Manager"
-    }
-  };
-
-  function initConsentUi() {
-    var stcm = window.silktideConsentManager;
-    if (!stcm || !stcm.init) return console.warn("[lyssna] Silktide saknas, inga pixlar laddas");
-    stcm.init({
-      consentTypes: [
-        {
-          id: "nodvandiga",
-          label: "Nödvändiga",
-          description: "<p>Behövs för att sidan ska fungera, till exempel för att komma ihåg dina cookieval. Kan inte stängas av.</p>",
-          required: true
-        },
-        {
-          id: "statistik",
-          label: "Statistik",
-          description: "<p>Hjälper oss förstå hur besökare hittar hit och använder sidan (Google Analytics).</p>",
-          defaultValue: false,
-          gtag: "analytics_storage",
-          onAccept: function () { setAllowed("statistik", true); },
-          onReject: function () { setAllowed("statistik", false); }
-        },
-        {
-          id: "marknadsforing",
-          label: "Marknadsföring",
-          description: "<p>Används för att mäta hur våra annonser fungerar och visa mer relevanta annonser (Meta och TikTok).</p>",
-          defaultValue: false,
-          gtag: ["ad_storage", "ad_user_data", "ad_personalization"],
-          onAccept: function () { setAllowed("marknadsforing", true); },
-          onReject: function () { setAllowed("marknadsforing", false); }
-        }
-      ],
-      text: CONSENT_TEXT,
-      prompt: { position: "center" },
-      icon: { position: "bottomLeft" },
-      namespace: "glitterdalen",
-      debug: debug
-    });
-    consentUiReady = true;
-    var manage = document.getElementById("manage-cookies");
-    if (manage) manage.addEventListener("click", function (e) {
-      e.preventDefault();
-      var inst = stcm.getInstance && stcm.getInstance();
-      if (inst && inst.toggleModal) inst.toggleModal(true);
-    });
-  }
-
   if (requireConsent && !isBot) {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initConsentUi);
-    else initConsentUi();
+    document.addEventListener("glitterdalen:consent", function (e) {
+      var d = e.detail || {};
+      if (d.id in allowed) setAllowed(d.id, !!d.granted, d.user);
+    });
+  } else {
+    window.glitterdalenConsentDisabled = true; // botar och sidor utan samtycke får ingen ruta
   }
 
   document.addEventListener("click", function (e) {

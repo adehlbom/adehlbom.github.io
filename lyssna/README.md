@@ -10,7 +10,7 @@ Använd den URL:en i annonsen.
 - Människor får PageView + ViewContent när sidan visas.
 - Tryck på "Lyssna på Spotify" skickar **Lead** + StreamingClick till Meta
   (och `streaming_click` till GA4), sedan öppnas Spotify.
-- `"requireConsent": true` visar cookierutan (Silktide Consent Manager, kopia i `vendor/silktide/`, MIT). Kategorin Statistik styr Google (gtag), Marknadsföring styr Meta och TikTok. Google Consent Mode uppdateras automatiskt. Sidan måste ladda `vendor/silktide/silktide-consent-manager.css` och `.js` före `lyssna.js`.
+- `"requireConsent": true` visar hela sajtens cookieruta (`/glitterdalen-consent.js` + `.css`, byggd på Silktide i `/vendor/silktide/`, MIT). Kategorin Statistik styr Google (gtag), Marknadsföring styr Meta och TikTok. Google Consent Mode uppdateras automatiskt. Sidan laddar `vendor/silktide/silktide-consent-manager.js`, sedan `glitterdalen-consent.js`, sedan `lyssna.js`, alla med `defer`.
 - `"requireConsent": false` betyder att ingen cookie-banner visas.
 
 I Meta Ads: välj konverteringsmål Lead på pixeln.

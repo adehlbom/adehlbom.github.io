@@ -1,0 +1,43 @@
+/* Glitterdalens cookieruta: Silktides kompakta layout i våra färger. Laddas efter silktide-consent-manager.css */
+#stcm-wrapper {
+  --fontFamily: "Work Sans", system-ui, sans-serif;
+  --primaryColor: var(--ink, #0f2f3b);
+  --backgroundColor: var(--cloud, #fffdf7);
+  --textColor: var(--ink, #0f2f3b);
+  --boxShadow: 0 10px 30px rgba(8, 24, 32, 0.25);
+  --iconColor: var(--ink, #0f2f3b);
+  --iconBackgroundColor: var(--yellow, #ffd166);
+}
+#stcm-wrapper #stcm-banner { width: 640px; padding: 20px 22px; border-radius: 16px; box-shadow: var(--boxShadow); }
+#stcm-wrapper #stcm-modal { border-radius: 16px; }
+#stcm-wrapper #stcm-banner p { font-size: 15px; line-height: 1.45; margin-bottom: 14px; color: var(--ink, #0f2f3b); }
+#stcm-wrapper #stcm-banner .gd-consent-text { display: flex; gap: 12px; align-items: flex-start; }
+#stcm-wrapper #stcm-banner .gd-consent-icon { width: 30px; height: 30px; flex: none; margin-top: 2px; }
+#stcm-wrapper #stcm-banner a:not(.stcm-logo),
+#stcm-wrapper #stcm-modal p a { color: var(--teal, #118ab2); }
+#stcm-wrapper #stcm-modal h1,
+#stcm-wrapper #stcm-modal legend { font-family: var(--heading-font, inherit); color: var(--ink, #0f2f3b); }
+#stcm-wrapper button,
+#stcm-wrapper .stcm-preferences-button span { font-family: var(--fontFamily); }
+#stcm-wrapper .stcm-button {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--ink, #0f2f3b);
+  color: var(--ink, #0f2f3b);
+  white-space: nowrap;
+}
+/* Godkänn alla: gul och fylld (skiljer sig från gröna Spotify-knappen). Avvisa: lika stor konturknapp */
+#stcm-wrapper .stcm-accept-all,
+#stcm-wrapper .stcm-modal-save { background: var(--yellow, #ffd166); }
+#stcm-wrapper .stcm-reject-all,
+#stcm-wrapper .stcm-modal-reject-all { background: transparent; }
+#stcm-wrapper .stcm-button-primary:hover { background: var(--white, #fff); color: var(--ink, #0f2f3b); }
+#stcm-wrapper #stcm-banner button.stcm-button:focus,
+#stcm-wrapper #stcm-modal button.stcm-button:focus { border-radius: 999px; }
+#stcm-wrapper #stcm-banner .stcm-preferences-button span { color: var(--ink, #0f2f3b); font-size: 15px; }
+/* Ingen Silktide-logga eller reklamlänk (MIT-licensen kräver det inte) */
+#stcm-wrapper #stcm-banner a.stcm-logo,
+#stcm-wrapper #stcm-modal a.stcm-credit-link { display: none; }
