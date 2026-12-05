@@ -187,7 +187,7 @@
 .lyssna-consent__box p { margin-bottom: var(--space-sm); }
 .lyssna-consent__box a { color: var(--teal); text-decoration: underline; }
 .lyssna-consent__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
-/* Båda knapparna ser exakt likadana ut: lika lätt att neka som att godkänna */
+/* Godkänn är framhävd (fylld), Avvisa är en lika stor, tydlig konturknapp */
 .lyssna-consent__buttons .lyssna-consent__btn { padding: 0.75rem 0.5rem; font-size: 0.95rem; background: var(--yellow); color: var(--ink); box-shadow: 0 6px 0 rgba(15, 47, 59, 0.14); }
 @media (max-width: 380px) { .lyssna-consent__buttons { grid-template-columns: 1fr; } }
 
@@ -255,3 +255,5 @@
 }
 .lyssna-plus { width: 1.15em; height: 1.15em; vertical-align: -0.22em; margin: 0 0.1em; color: var(--white); }
 .lyssna-kind { font-family: "Figtree", "Helvetica Neue", Arial, sans-serif; font-weight: 500; font-size: 1rem; color: var(--white); margin: 0 0 0.35rem; }
+.lyssna-consent__buttons .lyssna-consent__btn--accept { background: var(--green-light); }
+.lyssna-consent__buttons .lyssna-consent__btn--reject { background: var(--cloud); box-shadow: 0 6px 0 rgba(15, 47, 59, 0.1); }
