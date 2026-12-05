@@ -231,3 +231,4 @@
 .lyssna-bridge__fallback { color: rgba(255, 255, 255, 0.75); font-size: 0.9rem; text-decoration: underline; margin-top: var(--space-md); }
 .lyssna-bridge__fallback:hover { color: var(--yellow); }
 @media (prefers-reduced-motion: reduce) { .lyssna-spinner { animation: none; } }
+.lyssna-hero h1 { margin-bottom: var(--space-md); }
