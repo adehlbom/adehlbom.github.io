@@ -264,3 +264,6 @@
 #stcm-wrapper .stcm-button { white-space: nowrap; }
 #stcm-wrapper #stcm-banner button.stcm-button:focus,
 #stcm-wrapper #stcm-modal button.stcm-button:focus { border-radius: 999px; }
+/* Ingen Silktide-logga eller reklamlänk (MIT-licensen kräver det inte) */
+#stcm-wrapper #stcm-banner a.stcm-logo,
+#stcm-wrapper #stcm-modal a.stcm-credit-link { display: none; }
