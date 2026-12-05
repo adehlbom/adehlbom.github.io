@@ -307,7 +307,6 @@
       text: CONSENT_TEXT,
       prompt: { position: "center" },
       icon: { position: "bottomLeft" },
-      backdrop: { show: true },
       namespace: "glitterdalen",
       debug: debug
     });
