@@ -633,11 +633,91 @@
                     </span>
                   </button>
                 </div>
+
+                <p class="help-newsletter">
+                  <i class="fas fa-envelope" aria-hidden="true"></i>
+                  Vill du hellre få ett mejl när nya låtar släpps?
+                  <button type="button" class="help-newsletter__link" data-newsletter-open>Anmäl dig till nyhetsbrevet</button>
+                </p>
               </div>
             </div>
           </div>
         </div>
+
+        <div id="success" class="success-message hidden" role="status" aria-live="polite" tabindex="-1">
+          <div class="success-content cartoon-bubble">
+            <div class="success-icon animate-tada">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Tack för din anmälan till Glitterdalen!</h3>
+            <p>Din e-postadress är nu registrerad för nyheter från Glitterdalen.</p>
+            <button class="btn btn-secondary close-success cartoon-bubble">Stäng</button>
+          </div>
+        </div>
       </section>
+
+      <!-- Newsletter Modal (öppnas bara när besökaren klickar på en nyhetsbrevslänk) -->
+      <div
+        id="newsletter-modal"
+        class="newsletter-modal hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="newsletter-modal-title"
+        aria-describedby="newsletter-modal-description"
+      >
+        <div class="newsletter-modal__content cartoon-bubble" tabindex="-1">
+          <button class="newsletter-modal__close" type="button" aria-label="Stäng nyhetsbrevet">
+            <i class="fas fa-times"></i>
+          </button>
+          <div class="newsletter-modal__body">
+            <div class="newsletter-modal__image animate-float">
+              <img src="/public/max_nyhetsbrev.webp" alt="Glitterdalen nyhetsbrev" loading="lazy" width="603" height="900" />
+              <div class="newsletter-modal__badge">
+                <i class="fas fa-envelope-open-text"></i>
+                <span>Nyhetsbrev</span>
+              </div>
+            </div>
+            <div class="newsletter-modal__copy">
+              <h3 id="newsletter-modal-title">Få nya låtar och sagor i din inbox</h3>
+              <p id="newsletter-modal-description">
+                Vi hör bara av oss när nya Glitterdalen-låtar, sagor eller videos landar. Ingen spam, lovar.
+              </p>
+              <form
+                id="signup-modal-form"
+                data-signup-form
+                action="https://assets.mailerlite.com/jsonp/1255993/forms/142396205183272375/subscribe"
+                method="post"
+                class="signup-form cartoon-form"
+              >
+                <div class="form-group">
+                  <label for="modal-email" class="visually-hidden">E-postadress</label>
+                  <div class="input-icon-wrapper">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input
+                      id="modal-email"
+                      type="email"
+                      name="fields[email]"
+                      placeholder="Din e-postadress"
+                      required
+                      autocomplete="email"
+                      class="form-input cartoon-input"
+                      data-email-input
+                    />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-fullwidth cartoon-bubble">
+                  <span>Prenumerera</span>
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+                <p class="privacy-note newsletter-modal__note">
+                  Din e-postadress används bara för utskick från Glitterdalen och du kan avregistrera dig när som helst.
+                  Läs mer i vår <a href="/integritetspolicy.html">integritetspolicy</a>.
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- Social Media Section -->
       <section id="sociala-medier" class="social-section">
@@ -677,6 +757,9 @@
             <a href="mailto:info@glitterdalen.se" class="contact-link">
               <i class="fas fa-envelope"></i> info@glitterdalen.se
             </a>
+            <button type="button" class="contact-link cookie-link" data-newsletter-open>
+              <i class="fas fa-envelope-open-text"></i> Nyhetsbrev
+            </button>
             <button id="manage-cookies" class="contact-link cookie-link">
               <i class="fas fa-cookie-bite"></i> Hantera cookies
             </button>

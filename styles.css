@@ -1144,6 +1144,23 @@ body.menu-open { overflow: hidden; }
 }
 
 
+/* Diskret länk till nyhetsbrevet i hjälp-sektionen */
+.help-newsletter { margin: 0; font-size: 0.9rem; color: rgba(15, 47, 59, 0.7); }
+.help-newsletter .fa-envelope { margin-right: 0.3rem; }
+.help-newsletter__link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.help-newsletter__link:hover,
+.help-newsletter__link:focus-visible { color: var(--teal); }
+
 @media (max-width: 1024px) {
   .help-points { text-align: left; }
 }

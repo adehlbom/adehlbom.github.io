@@ -79,3 +79,114 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+// Nyhetsbrevet: öppnas bara när besökaren själv klickar på en nyhetsbrevslänk
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('newsletter-modal');
+  if (!modal) return;
+
+  const modalContent = modal.querySelector('.newsletter-modal__content');
+  const closeButton = modal.querySelector('.newsletter-modal__close');
+  const form = modal.querySelector('[data-signup-form]');
+  const emailInput = form ? form.querySelector('[data-email-input]') : null;
+  const submitButton = form ? form.querySelector('button[type="submit"]') : null;
+  const successMessage = document.getElementById('success');
+  const closeSuccessButton = document.querySelector('.close-success');
+  let lastOpener = null;
+
+  const openModal = (opener) => {
+    lastOpener = opener || null;
+    modal.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    if (emailInput) {
+      emailInput.focus();
+    } else if (modalContent) {
+      modalContent.focus();
+    }
+  };
+
+  const closeModal = () => {
+    modal.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+    if (lastOpener) lastOpener.focus();
+  };
+
+  document.querySelectorAll('[data-newsletter-open]').forEach((button) => {
+    button.addEventListener('click', () => openModal(button));
+  });
+
+  if (location.hash === '#nyhetsbrev') openModal();
+
+  if (closeButton) closeButton.addEventListener('click', closeModal);
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (!modal.classList.contains('hidden')) closeModal();
+    else if (successMessage && !successMessage.classList.contains('hidden')) closeSuccess();
+  });
+
+  const parseMailerLiteResponse = async (response) => {
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch (error) {
+      const match = text.match(/\{.*\}/s);
+      if (match) {
+        try {
+          return JSON.parse(match[0]);
+        } catch (innerError) {
+          // faller igenom
+        }
+      }
+      return { success: /success/i.test(text) };
+    }
+  };
+
+  const closeSuccess = () => {
+    if (!successMessage) return;
+    successMessage.classList.add('hidden');
+    if (emailInput) emailInput.value = '';
+    if (lastOpener) lastOpener.focus();
+  };
+
+  if (closeSuccessButton) closeSuccessButton.addEventListener('click', closeSuccess);
+
+  if (form && emailInput && submitButton) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submitButton.disabled = true;
+      submitButton.setAttribute('aria-busy', 'true');
+
+      const formData = new URLSearchParams({
+        'fields[email]': emailInput.value,
+        'ml-submit': '1'
+      });
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formData
+        });
+        if (!response.ok) throw new Error(`MailerLite returned status ${response.status}`);
+        const result = await parseMailerLiteResponse(response);
+        if (!result || !result.success) throw new Error('Unexpected response from MailerLite.');
+
+        modal.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        if (successMessage) {
+          successMessage.classList.remove('hidden');
+          successMessage.focus();
+        }
+      } catch (error) {
+        console.error('Signup failed:', error);
+        alert('Något gick fel. Försök igen eller kontakta oss på info@glitterdalen.se.');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
+      }
+    });
+  }
+});
