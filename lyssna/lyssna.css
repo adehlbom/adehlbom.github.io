@@ -252,3 +252,4 @@
   font-weight: 400;
 }
 .lyssna-plus { width: 1.15em; height: 1.15em; vertical-align: -0.22em; margin: 0 0.1em; color: var(--white); }
+.lyssna-kind { font-family: "Figtree", "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-size: 0.95rem; color: rgba(255, 255, 255, 0.8); margin: 0 0 0.35rem; }
