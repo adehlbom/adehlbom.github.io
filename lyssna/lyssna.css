@@ -1,0 +1,226 @@
+/* Lyssningssidor – bygger på /styles.css (färger, typsnitt, knappar, header, footer, cookie-banner) */
+
+/* Kvällshimmel: Glitterdalens bläckblå med små stjärnor */
+.lyssna-hero {
+  position: relative;
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 62%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(2px 2px at 44% 12%, rgba(255, 221, 143, 0.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 61% 40%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 22%, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 70%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(2px 2px at 6% 82%, rgba(255, 221, 143, 0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 88%, rgba(255, 255, 255, 0.5) 50%, transparent 51%);
+  color: var(--white);
+  padding: var(--space-xl) 0 var(--space-xl);
+  overflow: hidden;
+}
+
+.lyssna-hero .container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: var(--space-xl);
+  align-items: center;
+}
+
+.lyssna-eyebrow {
+  font-family: var(--marker-font);
+  font-size: 1.6rem;
+  color: var(--yellow);
+  margin: 0 0 var(--space-xs);
+  line-height: 1.2;
+}
+
+.lyssna-hero h1 {
+  font-size: clamp(3rem, 8vw, 4.6rem);
+  margin-bottom: var(--space-sm);
+  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+  text-wrap: balance;
+}
+
+.lyssna-lede {
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 34rem;
+  margin-bottom: var(--space-lg);
+}
+
+.lyssna-cta {
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 26rem;
+}
+
+.lyssna-cta .btn {
+  justify-content: flex-start;
+  padding: 0.9rem 1.4rem;
+  font-size: 1.05rem;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+}
+
+.lyssna-cta .btn i { font-size: 1.4rem; width: 1.6rem; text-align: center; }
+.lyssna-cta .btn span { flex: 1; }
+.lyssna-cta .btn .lyssna-play { font-size: 0.85rem; width: auto; opacity: 0.75; }
+
+.btn-apple { background: var(--plum-light); }
+.btn-ytmusic { background: var(--orange-light); }
+
+.lyssna-save {
+  margin: var(--space-md) 0 0;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Omslaget som en inklistrad sagoboksbild */
+.lyssna-cover {
+  justify-self: center;
+  position: relative;
+  width: min(440px, 100%);
+  transform: rotate(2.5deg);
+}
+
+.lyssna-cover img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  border: 6px solid var(--cloud);
+  box-shadow: 0 18px 0 rgba(0, 0, 0, 0.28);
+}
+
+.lyssna-cover::before {
+  /* tejpbit */
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 110px;
+  height: 30px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(255, 221, 143, 0.85);
+  border-radius: 4px;
+  z-index: 1;
+}
+
+.lyssna-moon {
+  position: absolute;
+  right: -18px;
+  bottom: -22px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--heading-font);
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.1;
+  text-align: center;
+  transform: rotate(-8deg);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+}
+
+.lyssna-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  line-height: 0;
+}
+
+.lyssna-wave svg { width: 100%; height: 60px; display: block; }
+.lyssna-wave path { fill: var(--paper); }
+
+/* Under hjälten */
+.lyssna-why { padding: var(--space-xl) 0 var(--space-xxl); }
+.lyssna-why h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: var(--space-md); text-align: center; }
+.lyssna-why .value-points { margin-top: 0; }
+.lyssna-home { text-align: center; margin-top: var(--space-xl); }
+
+.site-header .lyssna-back { color: var(--ink); display: inline-flex; align-items: center; gap: var(--space-xs); }
+
+@media (max-width: 760px) {
+  .lyssna-hero { padding-top: var(--space-lg); text-align: center; }
+  .lyssna-hero .container { grid-template-columns: 1fr; gap: var(--space-lg); }
+  .lyssna-cover { order: -1; width: min(220px, 60vw); }
+  .lyssna-moon { width: 60px; height: 60px; font-size: 0.7rem; right: -12px; bottom: -16px; }
+  .lyssna-lede { margin-left: auto; margin-right: auto; font-size: 1.05rem; margin-bottom: var(--space-md); }
+  .lyssna-cta { margin: 0 auto; }
+  .logo img { height: 54px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lyssna-cover { transform: none; }
+}
+
+/* En ensam huvudknapp blir lite större */
+.lyssna-cta .btn:only-child { padding: 1.1rem 1.6rem; font-size: 1.2rem; }
+
+/* Bryggsida (mode: redirect) */
+.lyssna-bridge-body { background: var(--ink); background-image: none; min-height: 100vh; }
+.lyssna-bridge {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) max(16px, env(safe-area-inset-left, 0px));
+  color: var(--white);
+  text-align: center;
+}
+.lyssna-bridge__cover {
+  width: min(200px, 55vw);
+  border-radius: var(--radius-sm);
+  border: 5px solid var(--cloud);
+  box-shadow: 0 12px 0 rgba(0, 0, 0, 0.28);
+  transform: rotate(2deg);
+  margin-bottom: var(--space-sm);
+}
+.lyssna-bridge__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin: 0;
+}
+.lyssna-spinner {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: var(--yellow);
+  animation: lyssna-spin 0.8s linear infinite;
+}
+@keyframes lyssna-spin { to { transform: rotate(360deg); } }
+.lyssna-bridge__fallback { color: rgba(255, 255, 255, 0.75); font-size: 0.9rem; text-decoration: underline; margin-top: var(--space-md); }
+.lyssna-bridge__fallback:hover { color: var(--yellow); }
+@media (prefers-reduced-motion: reduce) { .lyssna-spinner { animation: none; } }
+.lyssna-hero h1 { margin-bottom: var(--space-md); }
+
+/* Hjälten fyller skärmen ner till footern */
+.lyssna-hero { min-height: calc(100vh - 100px); display: flex; align-items: center; }
+.lyssna-hero .container { width: min(1100px, 92vw); }
+
+/* Spellistans namn, i samma stil som i Spotify (Figtree ligger nära Spotifys typsnitt) */
+.lyssna-hero h1.lyssna-title {
+  font-family: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 6.5vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-shadow: none;
+  margin-bottom: var(--space-lg);
+}
+.lyssna-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-weight: 400;
+}
+.lyssna-plus { width: 1.15em; height: 1.15em; vertical-align: -0.22em; margin: 0 0.1em; color: var(--white); }
+.lyssna-kind { font-family: "Figtree", "Helvetica Neue", Arial, sans-serif; font-weight: 500; font-size: 1rem; color: var(--white); margin: 0 0 0.35rem; }

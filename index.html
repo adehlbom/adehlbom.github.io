@@ -12,16 +12,19 @@
         dataLayer.push(arguments);
       }
 
-      // Check for Consent
-      document.addEventListener("DOMContentLoaded", () => {
-        let consent;
-        try {
-          consent = localStorage.getItem("cookie-consent");
-        } catch (e) {
-          consent = null;
-        }
+      // Google Consent Mode: allt nekat tills besökaren valt i cookierutan
+      gtag("consent", "default", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied"
+      });
 
-        if (consent === "accepted") {
+      // Cookierutan (/glitterdalen-consent.js) säger till när Statistik är godkänd
+      var gaStarted = false;
+      document.addEventListener("glitterdalen:consent", function (e) {
+        if (e.detail.id === "statistik" && e.detail.granted && !gaStarted) {
+          gaStarted = true;
           initializeGoogleAnalytics();
         }
       });
@@ -81,6 +84,8 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/vendor/silktide/silktide-consent-manager.css" />
+    <link rel="stylesheet" href="/glitterdalen-consent.css" />
     <link
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
       rel="stylesheet"
@@ -88,7 +93,8 @@
     
     <!-- JavaScript -->
     <script src="/navigation.js" defer></script>
-    <script src="/cookie-consent.js" defer></script>
+    <script src="/vendor/silktide/silktide-consent-manager.js" defer></script>
+    <script src="/glitterdalen-consent.js" defer></script>
     <script src="/animations.js" defer></script>
     <script src="/form-handling.js" defer></script>
     <script src="/carousel.js" defer></script>
@@ -189,60 +195,15 @@
         fbq('track', 'PageView');
       }
       
-      // Check for consent before initializing
-      document.addEventListener("DOMContentLoaded", () => {
-        let consent;
-        try {
-          consent = localStorage.getItem("cookie-consent");
-        } catch (e) {
-          consent = null;
-        }
-
-        if (consent === "accepted") {
-          initializeFacebookPixel();
-        }
+      // Cookierutan (/glitterdalen-consent.js) säger till när Marknadsföring är godkänd
+      document.addEventListener("glitterdalen:consent", function (e) {
+        if (e.detail.id === "marknadsforing" && e.detail.granted) initializeFacebookPixel();
       });
     </script>
     <!-- noscript FB pixel removed: it bypassed cookie consent -->
     <!-- End Meta Pixel Code -->
   </head>
   <body>
-    <!-- Cookie Consent -->
-    <div id="cookie-banner" class="cookie-banner">
-      <div class="cookie-content">
-        <div class="cookie-icon">
-          <i class="fas fa-cookie-bite"></i>
-        </div>
-        <p>
-          Vi använder cookies för att analysera trafik och förbättra din
-          upplevelse. Läs mer i vår <a href="/integritetspolicy.html" class="cookie-policy-link" rel="nofollow">integritetspolicy</a>.
-          Du kan alltid ändra ditt val.
-        </p>
-        <div class="cookie-buttons">
-          <button id="accept-cookies" class="btn btn-primary" autofocus>Acceptera alla</button>
-          <button id="decline-cookies" class="btn btn-outline">Endast nödvändiga</button>
-          <button id="manage-cookies-banner" class="btn btn-ghost">Hantera inställningar</button>
-        </div>
-        <div class="cookie-preferences" id="cookie-preferences" aria-label="Hantera cookie-inställningar">
-          <div class="cookie-preference-row">
-            <div>
-              <strong>Analys &amp; prestanda</strong>
-              <p>Hjälper oss förbättra sajten. Ingen personlig data sparas.</p>
-            </div>
-            <label class="cookie-toggle">
-              <span class="visually-hidden">Tillåt analys-cookies</span>
-              <input type="checkbox" id="analytics-toggle" />
-              <span class="cookie-toggle__track" aria-hidden="true"></span>
-            </label>
-          </div>
-          <div class="cookie-preference-actions">
-            <button id="save-cookie-preferences" class="btn btn-primary">Spara val</button>
-            <button id="cancel-cookie-preferences" class="btn btn-outline">Avbryt</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Header with Navigation -->
     <header class="site-header">
       <div class="container">
