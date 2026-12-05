@@ -35,7 +35,7 @@
       events.metaClick: standard-event vid klick på en tjänst (Lead passar för kampanjer).
       events.metaClickCustom: eget event med samma klick (bra för egna målgrupper).
       events.metaView: valfritt extra event när en människa sett sidan (t.ex. "ViewContent").
-      requireConsent: false = pixlarna laddas utan cookie-banner (botfiltret gäller ändå).
+      requireConsent: true = en samtyckesruta visas och pixlarna laddas först efter "Godkänn".
       dwellMs: hur länge sidan måste vara synlig innan besökaren räknas som människa
                om den inte tryckt/scrollat. 0 = kräv alltid interaktion.
     -->
@@ -55,7 +55,7 @@
           "gtagClick": "streaming_click"
         },
         "dwellMs": 3000,
-        "requireConsent": false
+        "requireConsent": true
       }
     </script>
     <script src="/lyssna/lyssna.js" defer></script>
@@ -99,6 +99,7 @@
           </div>
           <div class="footer-contact">
             <a href="/integritetspolicy.html" class="contact-link" rel="nofollow"><i class="fas fa-shield-heart"></i> Integritetspolicy</a>
+            <button type="button" id="manage-cookies" class="contact-link cookie-link"><i class="fas fa-cookie-bite"></i> Cookie-inställningar</button>
           </div>
         </div>
         <div class="footer-bottom">

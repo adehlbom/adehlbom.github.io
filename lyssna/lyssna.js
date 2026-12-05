@@ -237,34 +237,50 @@
     setTimeout(go, 1500);
   }
 
-  // Samtyckesfråga i samma ögonblick som besökaren trycker på knappen
+  /*
+   * Samtyckesruta: centrerad ruta med lätt tonad bakgrund som visas direkt.
+   * Den blockerar inte: knappen bakom går att trycka på ändå. "Godkänn" och
+   * "Endast nödvändiga" är lika stora och lika lätta att trycka på.
+   */
   var dialog = null;
-  function askConsent(onAnswer) {
+  function closeConsent() { if (dialog) dialog.hidden = true; }
+  function showConsent() {
     if (!dialog) {
       dialog = document.createElement("div");
       dialog.className = "lyssna-consent";
-      dialog.setAttribute("role", "dialog");
-      dialog.setAttribute("aria-modal", "true");
-      dialog.setAttribute("aria-labelledby", "lyssna-consent-title");
       dialog.innerHTML =
-        '<div class="lyssna-consent__box">' +
-        '<p class="lyssna-consent__title" id="lyssna-consent-title">Innan du lyssnar</p>' +
-        '<p>Får vi använda cookies för att se att du kom hit via vår annons? Det hjälper Glitterdalen att nå fler familjer. ' +
-        '<a href="/integritetspolicy.html" rel="nofollow">Integritetspolicy</a></p>' +
+        '<div class="lyssna-consent__box" role="dialog" aria-labelledby="lyssna-consent-title" aria-describedby="lyssna-consent-text">' +
+        '<p class="lyssna-consent__title" id="lyssna-consent-title">Cookies</p>' +
+        '<p id="lyssna-consent-text">Vi vill använda cookies från Meta och Google för att se hur våra annonser fungerar. ' +
+        '<a href="/integritetspolicy.html" rel="nofollow">Läs mer</a></p>' +
         '<div class="lyssna-consent__buttons">' +
-        '<button type="button" class="btn btn-primary" data-answer="accepted">Ja, och lyssna</button>' +
-        '<button type="button" class="btn btn-outline" data-answer="declined">Nej, bara lyssna</button>' +
+        '<button type="button" class="btn lyssna-consent__btn" data-answer="declined">Endast nödvändiga</button>' +
+        '<button type="button" class="btn lyssna-consent__btn" data-answer="accepted">Godkänn</button>' +
         "</div></div>";
       document.body.appendChild(dialog);
+      dialog.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-answer]");
+        if (!btn) return;
+        var answer = btn.getAttribute("data-answer");
+        setConsent(answer);
+        closeConsent();
+        if (answer === "accepted") {
+          markHuman("consent");
+          loadPixels();
+        }
+      });
     }
     dialog.hidden = false;
-    dialog.querySelector("button").focus();
-    dialog.onclick = function (ev) {
-      var b = ev.target.closest("button[data-answer]");
-      if (!b) return;
-      dialog.hidden = true;
-      onAnswer(b.getAttribute("data-answer"));
+  }
+
+  if (requireConsent && !isBot) {
+    var initConsentUi = function () {
+      if (!consentState()) showConsent();
+      var manage = document.getElementById("manage-cookies");
+      if (manage) manage.addEventListener("click", function (ev) { ev.preventDefault(); showConsent(); });
     };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initConsentUi);
+    else initConsentUi();
   }
 
   document.addEventListener("click", function (e) {
@@ -273,31 +289,15 @@
     if (!e.isTrusted) return;
     if (isBot) return; // botar: länken fungerar, inget spåras
     markHuman("click"); // ett riktigt klick är alltid en människa
+    if (!trackingReady) return; // inget samtycke: länken fungerar som vanligt, inget spåras
 
-    // Ny flik / mittenklick: spåra om vi får, men låt webbläsaren sköta navigeringen
-    var modified = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || a.target === "_blank";
     var service = a.getAttribute("data-service");
-    var href = a.href;
+    track("click", { service: service });
 
-    if (trackingReady) {
-      track("click", { service: service });
-      if (modified) return;
-      e.preventDefault();
-      goWhenSent(href);
-      return;
-    }
-
-    if (consentState() === "declined" || modified) return; // nekat tidigare: gå direkt
-
-    // Inget val gjort än: fråga nu
+    // Ny flik / mittenklick: låt webbläsaren sköta navigeringen
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || a.target === "_blank") return;
     e.preventDefault();
-    askConsent(function (answer) {
-      setConsent(answer);
-      if (answer !== "accepted") { var u = safeUrl(href); if (u) window.location.href = u; return; }
-      loadPixels();
-      track("click", { service: service });
-      goWhenSent(href);
-    });
+    goWhenSent(a.href);
   });
   /* ---------- 5. Bryggsida (mode: "redirect") ---------- */
   if (cfg.mode === "redirect") {
