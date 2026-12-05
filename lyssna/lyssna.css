@@ -14,7 +14,7 @@
     radial-gradient(2px 2px at 6% 82%, rgba(255, 221, 143, 0.8) 50%, transparent 51%),
     radial-gradient(1px 1px at 52% 88%, rgba(255, 255, 255, 0.5) 50%, transparent 51%);
   color: var(--white);
-  padding: var(--space-xl) 0 calc(var(--space-xxl) + 40px);
+  padding: var(--space-xl) 0 var(--space-xl);
   overflow: hidden;
 }
 
@@ -232,3 +232,7 @@
 .lyssna-bridge__fallback:hover { color: var(--yellow); }
 @media (prefers-reduced-motion: reduce) { .lyssna-spinner { animation: none; } }
 .lyssna-hero h1 { margin-bottom: var(--space-md); }
+
+/* Hjälten fyller skärmen ner till footern */
+.lyssna-hero { min-height: calc(100vh - 100px); display: flex; align-items: center; }
+.lyssna-hero .container { width: min(1100px, 92vw); }
