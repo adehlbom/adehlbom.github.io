@@ -202,6 +202,16 @@
 
   document.addEventListener("DOMContentLoaded", maybeStart);
 
+  /* Tillåt bara vanliga webblänkar som mål (aldrig javascript: eller data:) */
+  function safeUrl(href) {
+    try {
+      var u = new URL(href, location.href);
+      return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   /* ---------- 4. Streamingknappar ---------- */
   function consentState() {
     try {
@@ -220,7 +230,7 @@
   // Vänta tills Metas skript hunnit ladda (max 1,5 s) så att eventet hinner iväg
   function goWhenSent(href) {
     var done = false;
-    function go() { if (!done) { done = true; window.location.href = href; } }
+    function go() { if (!done) { done = true; var u = safeUrl(href); if (u) window.location.href = u; } }
     var fbScript = document.querySelector('script[src*="fbevents.js"]');
     if (!fbScript || fbLoaded) return setTimeout(go, 350);
     fbScript.addEventListener("load", function () { setTimeout(go, 300); });
@@ -283,7 +293,7 @@
     e.preventDefault();
     askConsent(function (answer) {
       setConsent(answer);
-      if (answer !== "accepted") { window.location.href = href; return; }
+      if (answer !== "accepted") { var u = safeUrl(href); if (u) window.location.href = u; return; }
       loadPixels();
       track("click", { service: service });
       goWhenSent(href);
@@ -308,7 +318,8 @@
 
     var redirected = false;
     var redirect = function (href) {
-      if (redirected) return;
+      href = safeUrl(href);
+      if (redirected || !href) return;
       redirected = true;
       log("Skickar vidare till", href);
       if (debug) return; // stanna kvar vid felsökning
