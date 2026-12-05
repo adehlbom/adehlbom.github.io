@@ -1145,7 +1145,7 @@ body.menu-open { overflow: hidden; }
 
 
 /* Diskret länk till nyhetsbrevet i hjälp-sektionen */
-.help-newsletter { margin: 0; font-size: 0.9rem; color: rgba(15, 47, 59, 0.7); }
+.help-newsletter { margin: 0; text-align: center; font-size: 0.9rem; line-height: 1.5; color: rgba(15, 47, 59, 0.7); }
 .help-newsletter .fa-envelope { margin-right: 0.3rem; }
 .help-newsletter__link {
   background: none;

@@ -112,7 +112,10 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   document.querySelectorAll('[data-newsletter-open]').forEach((button) => {
-    button.addEventListener('click', () => openModal(button));
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      openModal(button);
+    });
   });
 
   if (location.hash === '#nyhetsbrev') openModal();
