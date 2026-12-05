@@ -254,8 +254,8 @@
         '<p id="lyssna-consent-text">Vi vill använda cookies från Meta och Google för att se hur våra annonser fungerar. ' +
         '<a href="/integritetspolicy.html" rel="nofollow">Läs mer</a></p>' +
         '<div class="lyssna-consent__buttons">' +
-        '<button type="button" class="btn lyssna-consent__btn lyssna-consent__btn--reject" data-answer="declined">Avvisa</button>' +
         '<button type="button" class="btn lyssna-consent__btn lyssna-consent__btn--accept" data-answer="accepted">Godkänn</button>' +
+        '<button type="button" class="btn lyssna-consent__btn lyssna-consent__btn--reject" data-answer="declined">Avvisa</button>' +
         "</div></div>";
       document.body.appendChild(dialog);
       dialog.addEventListener("click", function (ev) {

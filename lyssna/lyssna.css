@@ -257,3 +257,5 @@
 .lyssna-kind { font-family: "Figtree", "Helvetica Neue", Arial, sans-serif; font-weight: 500; font-size: 1rem; color: var(--white); margin: 0 0 0.35rem; }
 .lyssna-consent__buttons .lyssna-consent__btn--accept { background: var(--green-light); }
 .lyssna-consent__buttons .lyssna-consent__btn--reject { background: var(--cloud); box-shadow: 0 6px 0 rgba(15, 47, 59, 0.1); }
+.lyssna-consent__buttons { grid-template-columns: 1.5fr 1fr; }
+@media (max-width: 380px) { .lyssna-consent__buttons { grid-template-columns: 1fr; } }
