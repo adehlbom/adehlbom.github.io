@@ -38,6 +38,8 @@
       events.metaClickCustom: eget event med samma klick (bra för egna målgrupper).
       events.metaView: valfritt extra event när en människa sett sidan (t.ex. "ViewContent").
       requireConsent: true = en samtyckesruta visas och pixlarna laddas först efter "Godkänn".
+      capiEndpoint: adress till Cloudflare-workern för Meta Conversions API
+               (t.ex. "https://glitterdalen-capi.NAMN.workers.dev/event"). Tom = av.
       dwellMs: hur länge sidan måste vara synlig innan besökaren räknas som människa
                om den inte tryckt/scrollat. 0 = kräv alltid interaktion.
     -->
@@ -56,6 +58,7 @@
           "metaClickCustom": "StreamingClick",
           "gtagClick": "streaming_click"
         },
+        "capiEndpoint": "",
         "dwellMs": 3000,
         "requireConsent": true
       }

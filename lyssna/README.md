@@ -13,6 +13,10 @@ Använd den URL:en i annonsen.
 - `"requireConsent": true` visar hela sajtens cookieruta (`/glitterdalen-consent.js` + `.css`, byggd på Silktide i `/vendor/silktide/`, MIT). Kategorin Statistik styr Google (gtag), Marknadsföring styr Meta och TikTok. Google Consent Mode uppdateras automatiskt. Sidan laddar `vendor/silktide/silktide-consent-manager.js`, sedan `glitterdalen-consent.js`, sedan `lyssna.js`, alla med `defer`.
 - `"requireConsent": false` betyder att ingen cookie-banner visas.
 
+- `"capiEndpoint"` skickar Lead och StreamingClick även server-side (Meta
+  Conversions API) via en Cloudflare Worker, med samma event_id. Bara efter
+  samtycke till Marknadsföring. Tom = av. Se `/cloudflare/capi-worker/README.md`.
+
 I Meta Ads: välj konverteringsmål Lead på pixeln.
 
 ## Ny sida

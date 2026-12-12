@@ -1,0 +1,5 @@
+# Kopiera till .dev.vars för lokal test med "npx wrangler dev".
+# .dev.vars är ignorerad av git och ska aldrig laddas upp.
+META_ACCESS_TOKEN=klistra-in-din-token-här
+ALLOWED_ORIGINS=http://localhost:8000,https://glitterdalen.se
+TEST_EVENT_CODE=TEST12345

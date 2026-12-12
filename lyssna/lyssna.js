@@ -15,6 +15,8 @@
  *      skickas vidare till samma Spotify-länk. Botar får bara ingen pixel.
  *   4. Skickar klick-event (t.ex. Lead) när en riktig människa trycker på
  *      en streamingknapp, och skickar sedan vidare till tjänsten.
+ *   6. Med "capiEndpoint" skickas Lead och StreamingClick även server-side
+ *      (Meta Conversions API via Cloudflare Worker, se /cloudflare/capi-worker/).
  */
 (function () {
   "use strict";
@@ -174,6 +176,59 @@
     track("pageView", { only: fresh });
   }
 
+  /* ---------- Server-side (Meta Conversions API via Cloudflare Worker) ---------- */
+  /*
+   * "capiEndpoint" i config, t.ex. "https://glitterdalen-capi.xxx.workers.dev/event".
+   * Tomt = av. Skickas bara när Meta-pixeln är laddad, alltså efter samtycke
+   * till Marknadsföring, och med samma event_id som pixeln (Meta räknar då
+   * webbläsar- och serverevent som ett och samma).
+   * Test: ?meta_test=TEST12345 skickar till Test Events i Events Manager.
+   * På localhost kan ?capi=<url> peka om endpointen.
+   */
+  var capiEndpoint = cfg.capiEndpoint || "";
+  var isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var qs = new URLSearchParams(location.search);
+  if (isLocal && qs.get("capi")) capiEndpoint = qs.get("capi");
+  var metaTest = /^TEST\w{1,30}$/.test(qs.get("meta_test") || "") ? qs.get("meta_test") : "";
+
+  function cookie(name) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function fbc() {
+    var c = cookie("_fbc");
+    if (c) return c;
+    var clid = qs.get("fbclid");
+    return clid ? "fb.1." + Date.now() + "." + clid : "";
+  }
+
+  function sendCapi(name, id, params) {
+    if (!capiEndpoint || isBot || !loaded.meta || !allowed.marknadsforing) return;
+    var body = {
+      event_name: name,
+      event_id: id,
+      event_source_url: location.href.split("#")[0],
+      fbp: cookie("_fbp") || undefined,
+      fbc: fbc() || undefined,
+      custom_data: params
+    };
+    if (metaTest) body.test_event_code = metaTest;
+    if (debug) {
+      body.debug = true;
+      fetch(capiEndpoint, { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "text/plain" }, keepalive: true })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { log("CAPI-svar", name, r); })
+        .catch(function (e) { log("CAPI-fel", name, e); });
+      return;
+    }
+    var payload = JSON.stringify(body);
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(capiEndpoint, new Blob([payload], { type: "text/plain" }))) return;
+    } catch (e) { /* faller tillbaka på fetch */ }
+    fetch(capiEndpoint, { method: "POST", body: payload, headers: { "Content-Type": "text/plain" }, keepalive: true, credentials: "omit" })
+      .catch(function () {});
+  }
+
   function eventId() {
     return "lyssna-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
   }
@@ -186,7 +241,7 @@
     if (!trackingReady) return;
     data = data || {};
     var release = cfg.release || document.title;
-    var id = eventId(); // samma id i alla pixlar, för dedupe mot Conversions API senare
+    var id = eventId(); // samma id i pixeln och i Conversions API (dedupe)
 
     var only = data.only || loaded;
     if (loaded.meta && only.meta) {
@@ -195,8 +250,14 @@
         if (ev.metaView) window.fbq("track", ev.metaView, { content_name: release }, { eventID: id + "-v" });
       } else if (kind === "click") {
         var params = { content_name: release, content_category: data.service };
-        if (ev.metaClick) window.fbq("track", ev.metaClick, params, { eventID: id });
-        if (ev.metaClickCustom) window.fbq("trackCustom", ev.metaClickCustom, params, { eventID: id + "-c" });
+        if (ev.metaClick) {
+          window.fbq("track", ev.metaClick, params, { eventID: id });
+          sendCapi(ev.metaClick, id, params);
+        }
+        if (ev.metaClickCustom) {
+          window.fbq("trackCustom", ev.metaClickCustom, params, { eventID: id + "-c" });
+          sendCapi(ev.metaClickCustom, id + "-c", params);
+        }
       }
     }
     if (loaded.gtag && only.gtag) {

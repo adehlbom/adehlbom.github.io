@@ -1,0 +1,14 @@
+# Cloudflare Worker för Meta Conversions API (glitterdalen.se/lyssna/)
+# Token läggs ALDRIG här, utan med:  npx wrangler secret put META_ACCESS_TOKEN
+name = "glitterdalen-capi"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+META_PIXEL_ID = "2354277181586934"
+ALLOWED_ORIGINS = "https://glitterdalen.se,https://www.glitterdalen.se"
+GRAPH_VERSION = "v26.0"
+
+[observability]
+enabled = true
