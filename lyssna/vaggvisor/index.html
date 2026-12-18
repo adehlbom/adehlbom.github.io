@@ -37,7 +37,9 @@
       events.metaView: valfritt extra event när en människa sett sidan (t.ex. "ViewContent").
       requireConsent: true = en samtyckesruta visas och pixlarna laddas först efter "Godkänn".
                       false = ingen ruta, pixlarna laddas direkt för människor (botfiltret gäller ändå).
-      consentButton: true (med requireConsent: false) = inget laddas förrän besökaren trycker på
+                              Knappar med data-lyssna-privacy öppnar "Hantera integritet" där man kan neka.
+                              Den här sidan använder false.
+      consentButton (används inte här): true (med requireConsent: false) = inget laddas förrän besökaren trycker på
                      knappen med data-consent. Trycket räknas som godkännande: pixlarna laddas,
                      PageView + Lead skickas och sedan öppnas Spotify. Valet sparas i webbläsaren,
                      så återkommande besökare spåras direkt (efter botfiltret).
@@ -60,8 +62,7 @@
           "gtagClick": "streaming_click"
         },
         "dwellMs": 3000,
-        "requireConsent": false,
-        "consentButton": true
+        "requireConsent": false
       }
     </script>
     <script src="/lyssna/lyssna.js" defer></script>
@@ -83,12 +84,12 @@
             <p class="lyssna-kind">Offentlig spellista</p>
             <h1 class="lyssna-title">Vaggvisor <span class="lyssna-emoji">😴</span><br />Lugn musik för nattningen</h1>
             <div class="lyssna-cta">
-              <a class="btn btn-spotify" data-service="spotify" data-consent rel="noopener"
+              <a class="btn btn-spotify" data-service="spotify" rel="noopener"
                  href="https://open.spotify.com/playlist/68FrhFZ7rVEQH9OltkaDXS">
-                <i class="fab fa-spotify" aria-hidden="true"></i><span>Godkänn och lyssna på Spotify</span><i class="fas fa-play lyssna-play" aria-hidden="true"></i>
+                <i class="fab fa-spotify" aria-hidden="true"></i><span>Lyssna på Spotify</span><i class="fas fa-play lyssna-play" aria-hidden="true"></i>
               </a>
             </div>
-            <p class="lyssna-tracking">Genom att trycka på knappen godkänner du cookies och spårning för statistik och marknadsföring. Läs mer i vår <a href="/integritetspolicy.html#cookies">integritetspolicy</a>.</p>
+            <p class="lyssna-tracking">Genom att besöka sidan godkänner du att vi använder cookies för att förbättra våra annonser. Läs mer i vår <a href="/integritetspolicy.html#cookies">integritetspolicy</a>.</p>
             <p class="lyssna-save">Tryck på <svg class="lyssna-plus" viewBox="0 0 24 24" aria-label="plus-knappen" role="img"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> i Spotify för att spara listan i ditt bibliotek.</p>
           </div>
           <figure class="lyssna-cover">
@@ -106,6 +107,7 @@
           </div>
           <div class="footer-contact">
             <a href="/integritetspolicy.html" class="contact-link" rel="nofollow"><i class="fas fa-shield-heart"></i> Integritetspolicy</a>
+            <button type="button" class="contact-link cookie-link" data-lyssna-privacy><i class="fas fa-cookie-bite"></i> Hantera integritet</button>
           </div>
         </div>
         <div class="footer-bottom">
