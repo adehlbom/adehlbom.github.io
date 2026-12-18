@@ -25,8 +25,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Figtree:wght@500;800&family=Caveat+Brush&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="/styles.css" />
-    <link rel="stylesheet" href="/vendor/silktide/silktide-consent-manager.css" />
-    <link rel="stylesheet" href="/glitterdalen-consent.css" />
     <link rel="stylesheet" href="/lyssna/lyssna.css" />
 
     <!--
@@ -38,6 +36,8 @@
       events.metaClickCustom: eget event med samma klick (bra för egna målgrupper).
       events.metaView: valfritt extra event när en människa sett sidan (t.ex. "ViewContent").
       requireConsent: true = en samtyckesruta visas och pixlarna laddas först efter "Godkänn".
+                      false = ingen ruta, pixlarna laddas direkt för människor (botfiltret gäller ändå).
+                      Den här sidan använder false och visar en kort text om spårning under knappen.
       dwellMs: hur länge sidan måste vara synlig innan besökaren räknas som människa
                om den inte tryckt/scrollat. 0 = kräv alltid interaktion.
     -->
@@ -57,11 +57,9 @@
           "gtagClick": "streaming_click"
         },
         "dwellMs": 3000,
-        "requireConsent": true
+        "requireConsent": false
       }
     </script>
-    <script src="/vendor/silktide/silktide-consent-manager.js" defer></script>
-    <script src="/glitterdalen-consent.js" defer></script>
     <script src="/lyssna/lyssna.js" defer></script>
   </head>
   <body>
@@ -87,6 +85,7 @@
               </a>
             </div>
             <p class="lyssna-save">Tryck på <svg class="lyssna-plus" viewBox="0 0 24 24" aria-label="plus-knappen" role="img"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> i Spotify för att spara listan i ditt bibliotek.</p>
+            <p class="lyssna-tracking">Sidan använder cookies och spårning för statistik och marknadsföring. Läs mer i vår <a href="/integritetspolicy.html#cookies">integritetspolicy</a> eller <button type="button" class="lyssna-link" data-lyssna-privacy>hantera integritet</button>.</p>
           </div>
           <figure class="lyssna-cover">
             <img src="cover.webp" width="900" height="900" alt="Omslag till spellistan Vaggvisor: en björnunge sover under ett träd i månsken" />
@@ -103,7 +102,7 @@
           </div>
           <div class="footer-contact">
             <a href="/integritetspolicy.html" class="contact-link" rel="nofollow"><i class="fas fa-shield-heart"></i> Integritetspolicy</a>
-            <button type="button" id="manage-cookies" class="contact-link cookie-link"><i class="fas fa-cookie-bite"></i> Cookie-inställningar</button>
+            <button type="button" class="contact-link cookie-link" data-lyssna-privacy><i class="fas fa-cookie-bite"></i> Hantera integritet</button>
           </div>
         </div>
         <div class="footer-bottom">

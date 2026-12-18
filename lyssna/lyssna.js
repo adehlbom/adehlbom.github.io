@@ -9,7 +9,8 @@
  *   3. Om sidan har "requireConsent": true visas hela sajtens cookieruta
  *      (/glitterdalen-consent.js, Silktide). Statistik styr Google,
  *      Marknadsföring styr Meta och TikTok. Med false laddas allt direkt
- *      för människor.
+ *      för människor, och besökaren kan neka via en "Hantera integritet"-länk
+ *      (data-lyssna-privacy) som öppnar en liten panel.
  *   5. "mode": "redirect" gör sidan till en bryggsida: kontrollerna körs i
  *      ungefär en sekund, människor får PageView + Lead, och alla (även botar)
  *      skickas vidare till samma Spotify-länk. Botar får bara ingen pixel.
@@ -102,7 +103,13 @@
    *   marknadsforing  -> Meta Pixel och TikTok
    * Med "requireConsent": false räknas båda som godkända.
    */
-  var allowed = { statistik: !requireConsent, marknadsforing: !requireConsent };
+  // Utan cookieruta kan besökaren ändå neka via "Hantera integritet" (sparas i webbläsaren)
+  var OPT_OUT_KEY = "glitterdalen-lyssna-sparning";
+  function readOptOut() {
+    try { return localStorage.getItem(OPT_OUT_KEY) === "denied"; } catch (e) { return false; }
+  }
+  var optedOut = !requireConsent && readOptOut();
+  var allowed = { statistik: !requireConsent && !optedOut, marknadsforing: !requireConsent && !optedOut };
   var loaded = { meta: false, gtag: false, tiktok: false };
   var trackingReady = false; // minst en pixel laddad
   var fbLoaded = false;
@@ -112,10 +119,10 @@
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     window.gtag("consent", "default", {
-      analytics_storage: requireConsent ? "denied" : "granted",
-      ad_storage: requireConsent ? "denied" : "granted",
-      ad_user_data: requireConsent ? "denied" : "granted",
-      ad_personalization: requireConsent ? "denied" : "granted"
+      analytics_storage: allowed.statistik ? "granted" : "denied",
+      ad_storage: allowed.marknadsforing ? "granted" : "denied",
+      ad_user_data: allowed.marknadsforing ? "granted" : "denied",
+      ad_personalization: allowed.marknadsforing ? "granted" : "denied"
     });
   }
 
@@ -183,7 +190,7 @@
    * kind: "pageView" | "click"
    */
   function track(kind, data) {
-    if (!trackingReady) return;
+    if (!trackingReady || optedOut) return;
     data = data || {};
     var release = cfg.release || document.title;
     var id = eventId(); // samma id i alla pixlar, för dedupe mot Conversions API senare
@@ -265,7 +272,7 @@
     if (!e.isTrusted) return;
     if (isBot) return; // botar: länken fungerar, inget spåras
     markHuman("click"); // ett riktigt klick är alltid en människa
-    if (!trackingReady) return; // inget samtycke: länken fungerar som vanligt, inget spåras
+    if (!trackingReady || optedOut) return; // inget samtycke: länken fungerar som vanligt, inget spåras
 
     var service = a.getAttribute("data-service");
     track("click", { service: service });
@@ -275,6 +282,108 @@
     e.preventDefault();
     goWhenSent(a.href);
   });
+  /* ---------- 4b. "Hantera integritet" (sidor med requireConsent: false) ---------- */
+  /*
+   * Pixlarna laddas direkt, men besökaren kan neka i en liten panel som öppnas
+   * från länkar med data-lyssna-privacy. Valet sparas i localStorage.
+   */
+  function clearTrackingCookies() {
+    var host = location.hostname;
+    var domains = ["", host, "." + host.replace(/^www\./, "")];
+    document.cookie.split(";").forEach(function (c) {
+      var name = c.split("=")[0].trim();
+      if (!/^(_fbp|_fbc|_ga|_ga_.*|_gid|_gcl_.*|_ttp|_tt_.*)$/.test(name)) return;
+      domains.forEach(function (d) {
+        document.cookie = name + "=; Max-Age=0; path=/" + (d ? "; domain=" + d : "");
+      });
+    });
+  }
+
+  function setTracking(allow) {
+    optedOut = !allow;
+    try {
+      if (allow) localStorage.removeItem(OPT_OUT_KEY);
+      else localStorage.setItem(OPT_OUT_KEY, "denied");
+    } catch (e) { /* privat läge: gäller bara den här visningen */ }
+    allowed.statistik = allow;
+    allowed.marknadsforing = allow;
+    var state = allow ? "granted" : "denied";
+    if (window.fbq) window.fbq("consent", allow ? "grant" : "revoke");
+    if (window.gtag) window.gtag("consent", "update", {
+      analytics_storage: state, ad_storage: state, ad_user_data: state, ad_personalization: state
+    });
+    if (window.ttq) { try { allow ? window.ttq.grantConsent() : window.ttq.revokeConsent(); } catch (e) {} }
+    if (allow) loadPixels();
+    else clearTrackingCookies();
+    log("Spårning", state);
+  }
+
+  var panel = null;
+  var lastFocus = null;
+  function renderPanelState() {
+    if (!panel) return;
+    panel.querySelector('[data-choice="allow"]').setAttribute("aria-pressed", String(!optedOut));
+    panel.querySelector('[data-choice="deny"]').setAttribute("aria-pressed", String(optedOut));
+    panel.querySelector(".lyssna-privacy-status").textContent = optedOut
+      ? "Spårning är avstängd på den här sidan."
+      : "Spårning är på.";
+  }
+  function closePanel() {
+    if (!panel || panel.hidden) return;
+    panel.hidden = true;
+    document.documentElement.classList.remove("lyssna-privacy-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function buildPanel() {
+    panel = document.createElement("div");
+    panel.className = "lyssna-privacy";
+    panel.hidden = true;
+    panel.innerHTML =
+      '<div class="lyssna-privacy-backdrop" data-close></div>' +
+      '<aside class="lyssna-privacy-panel" role="dialog" aria-modal="true" aria-labelledby="lyssna-privacy-title">' +
+        '<div class="lyssna-privacy-head">' +
+          '<h2 id="lyssna-privacy-title">Integritet</h2>' +
+          '<button type="button" class="lyssna-privacy-close" data-close aria-label="Stäng"><span aria-hidden="true">×</span></button>' +
+        '</div>' +
+        '<p>Den här sidan använder Google Analytics och Meta Pixel för att mäta hur våra annonser fungerar, till exempel hur många som går vidare till Spotify, och för att visa annonser för rätt personer.</p>' +
+        '<h3>Tillåt spårning för statistik och marknadsföring</h3>' +
+        '<div class="lyssna-privacy-choices">' +
+          '<button type="button" data-choice="allow" aria-pressed="true">Tillåt</button>' +
+          '<button type="button" data-choice="deny" aria-pressed="false">Neka</button>' +
+        '</div>' +
+        '<p class="lyssna-privacy-status" role="status"></p>' +
+        '<p class="lyssna-privacy-small">Väljer du Neka sparas valet i din webbläsare och inga fler event skickas härifrån. Musiken fungerar likadant oavsett vad du väljer.</p>' +
+        '<p class="lyssna-privacy-small">Läs mer i vår <a href="/integritetspolicy.html#cookies">integritetspolicy</a>.</p>' +
+      '</aside>';
+    panel.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-close],[data-choice]");
+      if (!t) return;
+      if (t.hasAttribute("data-close")) return closePanel();
+      setTracking(t.getAttribute("data-choice") === "allow");
+      renderPanelState();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closePanel();
+    });
+    document.body.appendChild(panel);
+  }
+  function openPanel() {
+    if (!panel) buildPanel();
+    lastFocus = document.activeElement;
+    renderPanelState();
+    panel.hidden = false;
+    document.documentElement.classList.add("lyssna-privacy-open");
+    panel.querySelector(".lyssna-privacy-close").focus();
+  }
+  if (!requireConsent) {
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest("[data-lyssna-privacy]");
+      if (!t) return;
+      e.preventDefault();
+      openPanel();
+    });
+  }
+
   /* ---------- 5. Bryggsida (mode: "redirect") ---------- */
   if (cfg.mode === "redirect") {
     var minMs = typeof cfg.redirectMinMs === "number" ? cfg.redirectMinMs : 900;
