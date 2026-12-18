@@ -104,11 +104,15 @@
    * Med "requireConsent": false räknas båda som godkända.
    */
   // Utan cookieruta kan besökaren ändå neka via "Hantera integritet" (sparas i webbläsaren)
+  // "consentButton": true = inget laddas förrän besökaren trycker på knappen med
+  // data-consent ("Godkänn och lyssna"). Valet sparas och gäller nästa besök.
+  var consentButton = !requireConsent && cfg.consentButton === true;
   var OPT_OUT_KEY = "glitterdalen-lyssna-sparning";
-  function readOptOut() {
-    try { return localStorage.getItem(OPT_OUT_KEY) === "denied"; } catch (e) { return false; }
+  function readChoice() {
+    try { return localStorage.getItem(OPT_OUT_KEY); } catch (e) { return null; } // "granted" | "denied" | null
   }
-  var optedOut = !requireConsent && readOptOut();
+  var choice = requireConsent ? null : readChoice();
+  var optedOut = !requireConsent && (consentButton ? choice !== "granted" : choice === "denied");
   var allowed = { statistik: !requireConsent && !optedOut, marknadsforing: !requireConsent && !optedOut };
   var loaded = { meta: false, gtag: false, tiktok: false };
   var trackingReady = false; // minst en pixel laddad
@@ -272,6 +276,9 @@
     if (!e.isTrusted) return;
     if (isBot) return; // botar: länken fungerar, inget spåras
     markHuman("click"); // ett riktigt klick är alltid en människa
+    if (consentButton && a.hasAttribute("data-consent") && optedOut) {
+      setTracking(true); // trycket på "Godkänn och lyssna" är samtycket: ladda pixlarna nu
+    }
     if (!trackingReady || optedOut) return; // inget samtycke: länken fungerar som vanligt, inget spåras
 
     var service = a.getAttribute("data-service");
@@ -301,9 +308,9 @@
 
   function setTracking(allow) {
     optedOut = !allow;
+    choice = allow ? "granted" : "denied";
     try {
-      if (allow) localStorage.removeItem(OPT_OUT_KEY);
-      else localStorage.setItem(OPT_OUT_KEY, "denied");
+      localStorage.setItem(OPT_OUT_KEY, choice);
     } catch (e) { /* privat läge: gäller bara den här visningen */ }
     allowed.statistik = allow;
     allowed.marknadsforing = allow;
@@ -322,11 +329,14 @@
   var lastFocus = null;
   function renderPanelState() {
     if (!panel) return;
+    var undecided = consentButton && !choice;
     panel.querySelector('[data-choice="allow"]').setAttribute("aria-pressed", String(!optedOut));
-    panel.querySelector('[data-choice="deny"]').setAttribute("aria-pressed", String(optedOut));
-    panel.querySelector(".lyssna-privacy-status").textContent = optedOut
-      ? "Spårning är avstängd på den här sidan."
-      : "Spårning är på.";
+    panel.querySelector('[data-choice="deny"]').setAttribute("aria-pressed", String(optedOut && !undecided));
+    panel.querySelector(".lyssna-privacy-status").textContent = undecided
+      ? "Du har inte godkänt spårning, så ingen spårning sker."
+      : optedOut
+        ? "Spårning är avstängd på den här sidan."
+        : "Spårning är på.";
   }
   function closePanel() {
     if (!panel || panel.hidden) return;
@@ -376,6 +386,10 @@
     panel.querySelector(".lyssna-privacy-close").focus();
   }
   if (!requireConsent) {
+    document.addEventListener("click", function (e) {
+      var nt = e.target.closest && e.target.closest("a[data-no-tracking]");
+      if (nt && !isBot) setTracking(false); // länken fungerar som vanligt, utan pixlar
+    });
     document.addEventListener("click", function (e) {
       var t = e.target.closest && e.target.closest("[data-lyssna-privacy]");
       if (!t) return;

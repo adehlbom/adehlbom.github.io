@@ -61,7 +61,7 @@
 }
 
 .lyssna-cta .btn i { font-size: 1.4rem; width: 1.6rem; text-align: center; }
-.lyssna-cta .btn span { flex: 1; }
+.lyssna-cta .btn span { flex: 1; line-height: 1.25; }
 .lyssna-cta .btn .lyssna-play { font-size: 0.85rem; width: auto; opacity: 0.75; }
 
 .btn-apple { background: var(--plum-light); }
